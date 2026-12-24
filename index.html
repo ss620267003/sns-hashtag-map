@@ -1,0 +1,546 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Instagram 해시태그 키워드 지도</title><style>
+:root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#172e32;background:#f2f6f6}*{box-sizing:border-box}main{max-width:1050px;margin:38px auto;padding:0 20px}header{margin-bottom:26px}h1{font-size:28px;margin-bottom:8px}h2{font-size:19px;margin:0 0 12px}p{color:#53676b;line-height:1.6}.card{background:white;border:1px solid #dbe5e5;border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #173c4210}.form{display:flex;gap:10px;flex-wrap:wrap}input{padding:14px;border:1px solid #b7c9c9;border-radius:8px;font-size:16px;font-family:inherit}#url{flex:1 1 360px;min-width:0}.dates{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.dates input{padding:9px 10px;font-size:15px}button{background:#087c70;border:0;color:white;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:16px}button:disabled{opacity:.55;cursor:wait}table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid #e5eded;text-align:left;font-size:15px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{background:#f2f7f6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid .card{margin:0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#f2f7f6;border-radius:10px;padding:14px}.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}.kpi span{color:#53676b;font-size:14px}.notice{background:#fff7e7;padding:12px;border-radius:8px;color:#6e4d12}#status{white-space:pre-wrap;margin-top:12px}#status.err{color:#a1260d}small{color:#64777a}.scroll{max-height:420px;overflow:auto}.st{font-size:13px;color:#53676b}.map-wrap{position:relative;overflow-x:auto}#map{width:100%;min-width:720px;height:auto;display:block;background:#fbfdfd;border:1px solid #e5eded;border-radius:10px;touch-action:none}#map .edge{stroke:#9fb1b1;stroke-linecap:round}#map .node circle.dot{stroke:#fff;stroke-width:2}#map .node text{font-size:12px;fill:#172e32;paint-order:stroke;stroke:#fbfdfd;stroke-width:3px;stroke-linejoin:round;pointer-events:none}#map .node .hit{fill:transparent;cursor:pointer}#map.focus .edge{opacity:.08}#map.focus .node{opacity:.18}#map.focus .edge.on,#map.focus .node.on{opacity:1}.legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px;font-size:14px;color:#53676b}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.tip{position:absolute;width:max-content;pointer-events:none;background:#fff;border:1px solid #dbe5e5;border-radius:10px;padding:10px 12px;box-shadow:0 4px 16px #173c4222;font-size:13px;line-height:1.5;max-width:280px;color:#172e32}.tip b{font-size:15px}.tip span{color:#53676b}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.file input[type=file]{flex:1 1 320px;padding:10px;background:#fbfdfd}#picked{font-size:13px;color:#53676b;word-break:break-all}ol.how{margin:6px 0 0;padding-left:20px;color:#53676b;line-height:1.7;font-size:14px}</style></head><body><main><header><h1>Instagram 해시태그 키워드 지도</h1><p>내 Instagram 내보내기 파일을 올리면 내가 쓴 해시태그를 주제별로 분류하고, 함께 쓴 태그를 지도로 그립니다. 파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다.</p></header>
+<section class="card"><form id="form"><label for="files"><strong>내보내기 파일</strong></label>
+<div class="file" style="margin-top:12px"><input id="files" type="file" accept=".zip,.json,.csv" multiple><button id="go">분석 실행</button></div><div id="picked"></div>
+<div class="dates"><label for="start">기간</label><input id="start" type="date"> ~ <input id="end" type="date" aria-label="종료일"><small>비우면 전체 기간</small></div></form>
+<details style="margin-top:14px"><summary><small>내보내기 파일 받는 법</small></summary><ol class="how"><li>Instagram 앱에서 설정 &gt; 계정 센터 &gt; 내 정보 및 권한 &gt; 내 정보 다운로드</li><li>기기에 다운로드 &gt; 일부 정보에서 게시물과 댓글 선택</li><li>형식은 JSON, 미디어 화질은 낮음으로 요청</li><li>준비 알림이 오면 받은 zip 파일을 그대로 위에 올리기</li></ol></details>
+<div id="status" role="status" aria-live="polite"></div></section>
+<div id="results" hidden>
+<section class="card"><h2>해시태그 키워드 지도</h2><p id="map-note"></p><div class="legend" id="legend"></div><div class="map-wrap"><svg id="map" role="img" aria-label="해시태그 키워드 지도"></svg><div class="tip" id="tip" hidden></div></div><p><small>원 크기는 그 태그가 쓰인 게시물 수, 선은 같은 게시물에 함께 쓰인 관계와 횟수입니다. 원에 마우스를 올리면 연결된 태그만 강조합니다. 숫자는 아래 해시태그 표에 있습니다.</small></p></section>
+<section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span>분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
+<section class="grid"><article class="card"><h2>주제별 게시물</h2><table><thead><tr><th>주제</th><th class="n">게시물</th></tr></thead><tbody id="topics"></tbody></table></article>
+<article class="card"><h2>의존 관련 표현</h2><p>AI 언급이 있는 게시물에서 사용 중단 어려움, 의존 자기보고, 작업 위임 언급을 셉니다.</p><table><thead><tr><th>표현 유형</th><th class="n">게시물</th></tr></thead><tbody id="signals"></tbody></table><p id="ai"></p><p class="notice">표현 출현은 심리적 의존도 점수나 실제 AI 사용 여부가 아닙니다.</p></article></section>
+<section class="card"><h2>해시태그 분석</h2><div class="scroll"><table><thead><tr><th>태그</th><th class="n">포함 게시물</th><th>주제</th><th>분류 상태</th></tr></thead><tbody id="tags"></tbody></table></div></section>
+<section class="card"><h2>월별 게시물</h2><table><thead><tr><th>월</th><th class="n">게시물</th></tr></thead><tbody id="months"></tbody></table></section>
+</div></main><script id="dict-default" type="text/csv">dictionary_version,topic_id,parent_topic,subtopic,tag,match_type,note
+1.1,T01-01,일상·생활,일상 기록,일상,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-01,일상·생활,일상 기록,데일리,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-01,일상·생활,일상 기록,일상스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-02,일상·생활,주말·휴일,주말일상,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-02,일상·생활,주말·휴일,주말기록,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-02,일상·생활,주말·휴일,휴일,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-03,일상·생활,가족·친구,가족일상,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-03,일상·생활,가족·친구,친구랑,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-03,일상·생활,가족·친구,가족여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-04,일상·생활,반려동물,반려견,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-04,일상·생활,반려동물,반려묘,exact,"초기 후보, 수작업 검증 전"
+1.1,T01-04,일상·생활,반려동물,멍스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-01,음식·카페,맛집 탐방,맛집,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-01,음식·카페,맛집 탐방,맛집추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-01,음식·카페,맛집 탐방,맛집투어,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-02,음식·카페,카페,카페투어,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-02,음식·카페,카페,카페스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-02,음식·카페,카페,홈카페,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-03,음식·카페,요리,집밥,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-03,음식·카페,요리,홈쿡,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-03,음식·카페,요리,요리스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-04,음식·카페,디저트,디저트,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-04,음식·카페,디저트,베이킹,exact,"초기 후보, 수작업 검증 전"
+1.1,T02-04,음식·카페,디저트,디저트카페,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-01,여행·장소,국내 여행,국내여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-01,여행·장소,국내 여행,제주여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-01,여행·장소,국내 여행,부산여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-02,여행·장소,해외여행,해외여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-02,여행·장소,해외여행,일본여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-02,여행·장소,해외여행,유럽여행,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-03,여행·장소,숙박·휴양,호캉스,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-03,여행·장소,숙박·휴양,캠핑,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-03,여행·장소,숙박·휴양,글램핑,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-04,여행·장소,지역 탐방,서울나들이,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-04,여행·장소,지역 탐방,동네산책,exact,"초기 후보, 수작업 검증 전"
+1.1,T03-04,여행·장소,지역 탐방,핫플,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-01,문화·예술,미술·전시,전시회,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-01,문화·예술,미술·전시,미술관,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-01,문화·예술,미술·전시,전시추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-02,문화·예술,사진·촬영,사진스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-02,문화·예술,사진·촬영,필름사진,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-02,문화·예술,사진·촬영,스냅사진,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-03,문화·예술,그림·디자인,드로잉,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-03,문화·예술,그림·디자인,디지털드로잉,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-03,문화·예술,그림·디자인,그래픽디자인,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-04,문화·예술,공연·영화,영화추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-04,문화·예술,공연·영화,연극,exact,"초기 후보, 수작업 검증 전"
+1.1,T04-04,문화·예술,공연·영화,뮤지컬,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-01,취미·여가,게임,게임스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-01,취미·여가,게임,게임일상,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-01,취미·여가,게임,콘솔게임,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-02,취미·여가,공예·제작,뜨개질,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-02,취미·여가,공예·제작,도자기,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-02,취미·여가,공예·제작,DIY,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-03,취미·여가,수집·취향,피규어,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-03,취미·여가,수집·취향,굿즈,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-03,취미·여가,수집·취향,취향기록,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-04,취미·여가,야외 취미,낚시,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-04,취미·여가,야외 취미,등산,exact,"초기 후보, 수작업 검증 전"
+1.1,T05-04,취미·여가,야외 취미,자전거,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-01,운동·건강,헬스·근력,헬스,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-01,운동·건강,헬스·근력,웨이트,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-01,운동·건강,헬스·근력,오운완,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-02,운동·건강,달리기·걷기,마라톤,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-02,운동·건강,달리기·걷기,걷기운동,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-03,운동·건강,요가·필라테스,요가,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-03,운동·건강,요가·필라테스,필라테스,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-03,운동·건강,요가·필라테스,스트레칭,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-04,운동·건강,건강 관리,건강관리,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-04,운동·건강,건강 관리,식단관리,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-04,운동·건강,건강 관리,운동기록,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-01,패션·뷰티,패션·코디,데일리룩,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-01,패션·뷰티,패션·코디,오오티디,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-01,패션·뷰티,패션·코디,코디,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-02,패션·뷰티,쇼핑,쇼핑하울,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-02,패션·뷰티,쇼핑,쇼핑추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-02,패션·뷰티,쇼핑,착샷,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-03,패션·뷰티,메이크업,메이크업,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-03,패션·뷰티,메이크업,데일리메이크업,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-03,패션·뷰티,메이크업,뷰티,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-04,패션·뷰티,헤어·네일,헤어스타일,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-04,패션·뷰티,헤어·네일,네일아트,exact,"초기 후보, 수작업 검증 전"
+1.1,T07-04,패션·뷰티,헤어·네일,셀프네일,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-01,독서·교육,독서,북스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-01,독서·교육,독서,독서기록,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-01,독서·교육,독서,책추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-02,독서·교육,학교생활,대학생활,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-02,독서·교육,학교생활,학교생활,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-02,독서·교육,학교생활,캠퍼스,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-03,독서·교육,시험·자격증,시험공부,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-03,독서·교육,시험·자격증,자격증공부,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-03,독서·교육,시험·자격증,공스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-04,독서·교육,외국어·자기계발,영어공부,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-04,독서·교육,외국어·자기계발,일본어공부,exact,"초기 후보, 수작업 검증 전"
+1.1,T08-04,독서·교육,외국어·자기계발,자기계발,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-01,직업·업무,직장생활,직장인,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-01,직업·업무,직장생활,회사생활,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-01,직업·업무,직장생활,퇴근,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-02,직업·업무,개발·기술,개발자,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-02,직업·업무,개발·기술,코딩,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-02,직업·업무,개발·기술,프로그래밍,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-03,직업·업무,디자인·콘텐츠,콘텐츠제작,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-03,직업·업무,디자인·콘텐츠,영상편집,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-03,직업·업무,디자인·콘텐츠,디자인작업,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-04,직업·업무,창업·사업,창업,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-04,직업·업무,창업·사업,자영업,exact,"초기 후보, 수작업 검증 전"
+1.1,T09-04,직업·업무,창업·사업,사업일기,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-01,음악·엔터테인먼트,음악 감상,음악추천,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-01,음악·엔터테인먼트,음악 감상,플레이리스트,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-01,음악·엔터테인먼트,음악 감상,음악감상,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-02,음악·엔터테인먼트,음악 제작,작곡,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-02,음악·엔터테인먼트,음악 제작,비트메이킹,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-02,음악·엔터테인먼트,음악 제작,음악제작,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-03,음악·엔터테인먼트,공연·콘서트,콘서트,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-03,음악·엔터테인먼트,공연·콘서트,페스티벌,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-03,음악·엔터테인먼트,공연·콘서트,라이브공연,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-04,음악·엔터테인먼트,팬 활동,덕질,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-04,음악·엔터테인먼트,팬 활동,팬아트,exact,"초기 후보, 수작업 검증 전"
+1.1,T10-04,음악·엔터테인먼트,팬 활동,팬스타그램,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-01,소비·제품,제품 리뷰,제품리뷰,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-01,소비·제품,제품 리뷰,사용후기,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-01,소비·제품,제품 리뷰,내돈내산,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-02,소비·제품,디지털 기기,전자기기,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-02,소비·제품,디지털 기기,스마트폰,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-02,소비·제품,디지털 기기,테크리뷰,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-03,소비·제품,생활용품,생활용품,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-03,소비·제품,생활용품,살림템,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-03,소비·제품,생활용품,추천템,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-04,소비·제품,자동차·이동수단,자동차,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-04,소비·제품,자동차·이동수단,드라이브,exact,"초기 후보, 수작업 검증 전"
+1.1,T11-04,소비·제품,자동차·이동수단,바이크,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-01,사회·정보,뉴스·시사,뉴스,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-01,사회·정보,뉴스·시사,시사,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-01,사회·정보,뉴스·시사,사회이슈,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-02,사회·정보,환경·공익,환경보호,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-02,사회·정보,환경·공익,제로웨이스트,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-02,사회·정보,환경·공익,봉사활동,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-03,사회·정보,행사·지역사회,지역축제,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-03,사회·정보,행사·지역사회,지역행사,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-03,사회·정보,행사·지역사회,커뮤니티,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-04,사회·정보,정보 공유,꿀팁,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-04,사회·정보,정보 공유,정보공유,exact,"초기 후보, 수작업 검증 전"
+1.1,T12-04,사회·정보,정보 공유,생활정보,exact,"초기 후보, 수작업 검증 전"
+1.1,T06-02,운동·건강,달리기·걷기,러닝,ambiguous,문맥 검토 필수
+1.1,T09-02,직업·업무,개발·기술,모델,ambiguous,문맥 검토 필수
+1.1,T11-02,소비·제품,디지털 기기,애플,ambiguous,문맥 검토 필수
+1.1,T03-01,여행·장소,국내 여행,가족여행,exact,복수 주제
+1.1,T03-00,여행·장소,여행 일반,여행,suffix,"접미 규칙: ~여행, 세부 지역 미정"
+1.1,T02-02,음식·카페,카페,카페,suffix,"접미 규칙: ~카페, 예: 성수카페·북촌카페"
+1.1,T02-01,음식·카페,맛집 탐방,맛집,suffix,접미 규칙: ~맛집
+1.1,T04-01,문화·예술,미술·전시,전시,suffix,"접미 규칙: ~전시, 예: 서울전시"
+1.1,T03-03,여행·장소,숙박·휴양,캠핑,suffix,접미 규칙: ~캠핑
+1.1,T07-01,패션·뷰티,패션·코디,룩,suffix,"접미 규칙: ~룩, 예: 여행룩"
+1.1,T07-04,패션·뷰티,헤어·네일,네일,suffix,접미 규칙: ~네일
+1.1,T03-04,여행·장소,지역 탐방,산책,suffix,접미 규칙: ~산책
+1.1,T02-03,음식·카페,요리,요리,suffix,접미 규칙: ~요리
+1.1,T08-01,독서·교육,독서,독서,suffix,접미 규칙: ~독서
+1.1,T06-02,운동·건강,달리기·걷기,러닝크루,exact,러닝 문맥 확정 태그
+1.1,T06-02,운동·건강,달리기·걷기,런닝,exact,표기 변형
+</script><script>(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const VERSION = '1.1';
+const ID_KEYS = ['item_id','post_id','comment_id','media_id','shortcode','id','항목 id','항목id'];
+const AUTHOR_KEYS = ['username','author_id','author','handle','account','owner','owner_username','user','user_name','작성자','계정','아이디','profile_url'];
+const DATE_KEYS = ['created_at','date','timestamp','taken_at','taken_at_timestamp','creation_timestamp','날짜','작성일'];
+const TEXT_KEYS = ['text','caption','body','content','title','message','post','내용'];
+const TYPE_KEYS = ['item_type','type','media_type','post_type','category','유형'];
+const PLATFORM_KEYS = ['platform','channel','플랫폼'];
+const TYPE_MAP = { '게시물': ['post','posts','feed','photo','image','video','reel','reels','carousel','carousel_album','igtv','status','사진','영상','게시물','릴스'],
+  '댓글': ['comment','comments','reply','댓글'], '공유': ['share','shares','regram','repost','공유','리그램'] };
+const AI_TAGS = new Set(['ai','chatgpt','챗gpt','챗지피티','gpt','openai','claude','claudeai','클로드','gemini','geminiai','제미나이','copilot','코파일럿','githubcopilot','midjourney','미드저니','stablediffusion','스테이블디퓨전','dalle','dalle3','달리','firefly','adobefirefly','sora','soraai','suno','sunoai','cursorai','runwayai','aiart','aiartwork','aiimage','aigenerated','generativeart','생성형ai','인공지능']);
+const AI_PREFIX = /^ai[가-힣]/;
+const AI_TEXT = /chat\s*gpt|챗\s*gpt|챗지피티|claude|클로드|gemini|제미나이|copilot|코파일럿|midjourney|미드저니|(^|[^a-z])ai([^a-z]|$)|인공지능|생성형/i;
+const TAG_RE = /(?<![\/&])#([\p{L}\p{N}_]+)/gu;
+
+let rawFiles = [], DICT = null;
+
+/* ---------- 정규화 ---------- */
+const normTag = t => String(t).replace(/^#+/, '').normalize('NFKC').toLowerCase().replace(/[_\s]+/g, '');
+const normHandle = s => String(s || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '')
+  .replace(/^(instagram\.com|facebook\.com|m\.facebook\.com)\//, '').replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^@/, '');
+function normType(v) { const s = String(v || '').trim().toLowerCase(); for (const k in TYPE_MAP) if (TYPE_MAP[k].includes(s)) return k; return s ? '기타' : ''; }
+function normDate(v) {
+  const s = String(v ?? '').trim();
+  if (/^\d{10}(\.\d+)?$/.test(s) || /^\d{13}$/.test(s)) return new Date((Number(s.slice(0, 10)) + 9 * 3600) * 1000).toISOString().slice(0, 10);
+  const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+}
+const UTF8 = new TextDecoder('utf-8', { fatal: true });
+function fixMojibake(s, cnt) {
+  if (typeof s !== 'string' || !s) return s;
+  let ascii = true;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 255) return s; if (c > 127) ascii = false; }
+  if (ascii) return s;
+  try { const f = UTF8.decode(Uint8Array.from(s, ch => ch.charCodeAt(0))); if (f !== s) { cnt.fixed++; return f; } } catch (e) { /* 원본 유지 */ }
+  return s;
+}
+function fixTree(o, cnt) {
+  if (typeof o === 'string') return fixMojibake(o, cnt);
+  if (Array.isArray(o)) return o.map(x => fixTree(x, cnt));
+  if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = fixTree(o[k], cnt); return r; }
+  return o;
+}
+function pick(low, keys) { for (const k of keys) { const v = low[k]; if (v !== undefined && v !== null && String(v).trim() !== '') return v; } return ''; }
+
+/* ---------- 읽기 ---------- */
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, ''); const rows = []; let r = [], v = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { v += '"'; i++; } else if (c === '"') q = false; else v += c; }
+    else if (c === '"') q = true; else if (c === ',') { r.push(v); v = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; r.push(v); if (r.some(x => x.trim())) rows.push(r); r = []; v = ''; }
+    else v += c; }
+  if (q) throw new Error('CSV 따옴표가 닫히지 않았습니다');
+  if (v || r.length) { r.push(v); if (r.some(x => x.trim())) rows.push(r); }
+  if (!rows.length) return [];
+  const head = rows.shift().map(h => h.trim());
+  return rows.map(x => Object.fromEntries(head.map((h, i) => [h, x[i] ?? ''])));
+}
+function genericRecord(raw, source) {
+  const low = {}; for (const k of Object.keys(raw)) low[String(k).trim().toLowerCase()] = raw[k];
+  const hasAuthor = AUTHOR_KEYS.some(k => k in low), hasType = TYPE_KEYS.some(k => k in low);
+  return { id: String(pick(low, ID_KEYS)).trim(), author: normHandle(pick(low, AUTHOR_KEYS)), date: normDate(pick(low, DATE_KEYS)),
+    text: String(pick(low, TEXT_KEYS)), type: hasType ? normType(pick(low, TYPE_KEYS)) : '게시물',
+    platform: String(pick(low, PLATFORM_KEYS)).trim(), source, author_col: hasAuthor };
+}
+function metaWalk(o, ftype, source, out) {
+  if (Array.isArray(o)) { for (const x of o) metaWalk(x, ftype, source, out); return; }
+  if (!o || typeof o !== 'object') return;
+  let ts = o.creation_timestamp ?? o.timestamp, text = '';
+  if (typeof o.title === 'string') text = o.title;
+  else if (Array.isArray(o.data)) text = o.data.filter(d => d && typeof d.post === 'string').map(d => d.post).join(' ');
+  const smd = o.string_map_data;
+  if (smd && typeof smd === 'object') for (const key of ['Comment', '댓글', 'Text']) {
+    if (smd[key] && typeof smd[key].value === 'string') { text = smd[key].value; ts = (smd.Time || smd['시간'] || {}).timestamp ?? ts; break; } }
+  if (ts !== undefined && ts !== null && text) { out.push({ id: '', author: '', date: normDate(ts), text, type: ftype, platform: '', source, author_col: false }); return; }
+  for (const v of Object.values(o)) if (v && typeof v === 'object') metaWalk(v, ftype, source, out);
+}
+function readFile(name, text, diag) {
+  if (/\.csv$/i.test(name)) { const rows = parseCsv(text).map(r => genericRecord(r, name)); diag.files.push({ file: name, reader: 'csv', records: rows.length }); return rows; }
+  const cnt = { fixed: 0 }; const data = fixTree(JSON.parse(text), cnt);
+  const flat = Array.isArray(data) ? data : (data && typeof data === 'object' ? (data.items || data.data) : null);
+  let rows, reader;
+  if (Array.isArray(flat) && flat.length && flat.every(x => x && typeof x === 'object' && !Array.isArray(x))
+      && flat.slice(0, 5).some(x => Object.keys(x).some(k => TEXT_KEYS.includes(k.toLowerCase())))) {
+    rows = flat.map(r => genericRecord(r, name)); reader = 'json';
+  } else { rows = []; metaWalk(data, /comment/i.test(name) ? '댓글' : '게시물', name, rows); reader = 'meta_export_heuristic'; }
+  diag.files.push({ file: name, reader, records: rows.length, mojibake_fixed_strings: cnt.fixed });
+  return rows;
+}
+
+/* ---------- 사전 ---------- */
+function loadDict(text) {
+  const exact = new Map(), amb = new Map(), suffix = []; let ver = '';
+  for (const row of parseCsv(text)) {
+    const mt = row.match_type, key = normTag(row.tag);
+    if (!key) throw new Error('사전에 빈 해시태그 행');
+    if (mt === 'exact' || mt === 'alias') { if (!exact.has(key)) exact.set(key, []); exact.get(key).push(row); }
+    else if (mt === 'ambiguous') { if (!amb.has(key)) amb.set(key, []); amb.get(key).push(row); }
+    else if (mt === 'suffix') suffix.push([key, row]);
+    else throw new Error('잘못된 match_type: ' + mt);
+    ver = row.dictionary_version;
+  }
+  suffix.sort((a, b) => b[0].length - a[0].length);
+  return { exact, amb, suffix, ver };
+}
+function classifyItem(tags, D) {
+  const res = new Map(), parents = new Set();
+  for (const t of tags) {
+    if (D.exact.has(t)) res.set(t, D.exact.get(t).map(r => [r, r.match_type, '자동 분류', '사전 일치']));
+    else if (!D.amb.has(t)) { for (const [k, r] of D.suffix) if (t.endsWith(k) && t.length > k.length) { res.set(t, [[r, 'suffix', '규칙 추정', '접미 ' + k]]); break; } }
+    for (const [r] of res.get(t) || []) parents.add(r.parent_topic);
+  }
+  for (const t of tags) {
+    if (res.has(t)) continue;
+    if (D.amb.has(t)) {
+      const ctx = D.amb.get(t).filter(r => parents.has(r.parent_topic));
+      res.set(t, ctx.length ? ctx.map(r => [r, 'ambiguous', '문맥 후보', '같은 항목 태그의 대분류 일치'])
+                            : D.amb.get(t).map(r => [r, 'ambiguous', '검토 필요', '문맥 근거 없음']));
+    } else res.set(t, [[null, 'none', '미분류', '']]);
+  }
+  return res;
+}
+const isAiTag = t => AI_TAGS.has(t) || AI_PREFIX.test(t);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/* ---------- 분석 ---------- */
+function analyze(opt) {
+  const diag = { files: [] }; let rows = [];
+  for (const f of rawFiles) {
+    try { rows = rows.concat(readFile(f.name, f.text, diag)); }
+    catch (e) { diag.files.push({ file: f.name, reader: '오류: ' + e.message, records: 0 }); }
+  }
+  const platform = 'Instagram', own = true, hnd = '';
+  let s = opt.start || '', e = opt.end || ''; if (s && e && s > e) [s, e] = [e, s];
+  const excl = {}, add = k => { excl[k] = (excl[k] || 0) + 1; };
+  const seen = new Set(), items = [], dupText = new Map(), authors = new Set();
+  for (const r of rows) {
+    if (r.author) authors.add(r.author);
+    if (r.platform && r.platform.toLowerCase() !== platform.toLowerCase()) { add('다른 플랫폼'); continue; }
+    if (!r.type) { add('유형 확인 불가'); continue; }
+    if (!own) { if (!r.author) { add('작성자 누락'); continue; } if (r.author !== hnd) { add('다른 계정'); continue; } }
+    if (s || e) { const d = r.date; if (!d || (s && d < s) || (e && d > e)) { add('기간 밖'); continue; } }
+    if (r.id) { const key = platform + '|' + r.type + '|' + r.id; if (seen.has(key)) { add('중복 ID'); continue; } seen.add(key); }
+    const dk = r.type + '|' + r.date + '|' + r.text; dupText.set(dk, (dupText.get(dk) || 0) + 1);
+    items.push(r);
+  }
+  let dupCand = 0; for (const c of dupText.values()) if (c > 1) dupCand += c - 1;
+  items.sort((a, b) => cmp(a.date || '9999', b.date || '9999') || cmp(a.text, b.text));
+
+  const tagRows = [], tagItems = new Map(), tagOcc = new Map(), tagStatus = new Map(), tagOrig = new Map(), tagTopics = new Map();
+  const subItems = new Map(), parentItems = new Map(), monthItems = new Map(), pairs = new Map();
+  const aiTagItems = new Set(), aiTextItems = new Set(); let tagged = 0;
+  const pc = ''; const dep = { '의존 자기보고': 0, '사용 중단 어려움': 0, '작업 위임 언급': 0 };
+  items.forEach((it, idx) => {
+    const no = idx + 1, m = it.date ? it.date.slice(0, 7) : '날짜 미상';
+    monthItems.set(m, (monthItems.get(m) || 0) + 1);
+    if (AI_TEXT.test(it.text)) aiTextItems.add(no);
+    for (const f of depFlags(it.text)) dep[f]++;
+    const uniq = new Map();
+    for (const mt of String(it.text || '').matchAll(TAG_RE)) { const n = normTag(mt[1]); tagOcc.set(n, (tagOcc.get(n) || 0) + 1); if (!uniq.has(n)) uniq.set(n, mt[1]); }
+    if (uniq.size) tagged++;
+    const keys = [...uniq.keys()];
+    for (let a = 0; a < keys.length; a++) for (let b = a + 1; b < keys.length; b++) { const k = [keys[a], keys[b]].sort(cmp).join(' + '); pairs.set(k, (pairs.get(k) || 0) + 1); }
+    const res = classifyItem(keys, DICT);
+    for (const [tn, orig] of uniq) {
+      if (!tagItems.has(tn)) tagItems.set(tn, new Set()); tagItems.get(tn).add(no);
+      if (!tagOrig.has(tn)) tagOrig.set(tn, orig);
+      const ai = isAiTag(tn); if (ai) aiTagItems.add(no);
+      for (const [r, method, status, detail] of res.get(tn)) {
+        if (!tagStatus.has(tn)) tagStatus.set(tn, status);
+        if (r && ['자동 분류', '규칙 추정', '문맥 후보'].includes(status)) {
+          const conf = status === '자동 분류';
+          const sk = r.parent_topic + '|' + r.subtopic + '|' + conf, pk = r.parent_topic + '|' + conf;
+          if (!subItems.has(sk)) subItems.set(sk, new Set()); subItems.get(sk).add(no);
+          if (!parentItems.has(pk)) parentItems.set(pk, new Set()); parentItems.get(pk).add(no);
+          if (!tagTopics.has(tn)) tagTopics.set(tn, new Set()); tagTopics.get(tn).add(r.parent_topic + ' › ' + r.subtopic);
+        }
+        tagRows.push({ participant: pc, item_no: no, item_type: it.type, created_date: it.date, hashtag_original: '#' + orig, hashtag_normalized: tn,
+          topic_id: r ? r.topic_id : '', parent_topic: r ? r.parent_topic : '', subtopic: r ? r.subtopic : '', classification_method: method,
+          classification_status: status, rule_detail: detail, ai_related: ai ? '예' : '', dictionary_version: DICT.ver, classifier_version: VERSION });
+      }
+    }
+  });
+  const statusTags = {}, statusOcc = {}; let occ = 0;
+  for (const v of tagOcc.values()) occ += v;
+  for (const [t, st] of tagStatus) { statusTags[st] = (statusTags[st] || 0) + 1; statusOcc[st] = (statusOcc[st] || 0) + tagOcc.get(t); }
+  const nU = tagStatus.size, r4 = x => Math.round(x * 10000) / 10000;
+  const parents = [...new Set([...parentItems.keys()].map(k => k.split('|')[0]))].sort(cmp);
+  const union = (a, b) => new Set([...(a || []), ...(b || [])]);
+  const summary = {
+    classifier_version: VERSION, dictionary_version: DICT.ver, participant: pc, platform, mode: own ? '본인 내보내기' : '계정 대조',
+    period: (s || e) ? `${s || '처음'} ~ ${e || '끝'}` : '전체', files: diag.files, records_read: rows.length, excluded: excl,
+    items_analyzed: items.length, duplicate_candidates_without_id: dupCand, items_with_tags: tagged, unique_tags: nU, tag_occurrences: occ,
+    tag_status_unique: statusTags,
+    coverage_unique_auto: nU ? r4((statusTags['자동 분류'] || 0) / nU) : null,
+    coverage_unique_auto_or_rule: nU ? r4(((statusTags['자동 분류'] || 0) + (statusTags['규칙 추정'] || 0)) / nU) : null,
+    coverage_occurrence_auto: occ ? r4((statusOcc['자동 분류'] || 0) / occ) : null,
+    parent_topic_items: Object.fromEntries(parents.map(p => [p, { '자동 분류': (parentItems.get(p + '|true') || new Set()).size,
+      '자동 분류 + 규칙·문맥': union(parentItems.get(p + '|true'), parentItems.get(p + '|false')).size }])),
+    unclassified_top: [...tagStatus].filter(([, st]) => st === '미분류').map(([t]) => t)
+      .sort((a, b) => tagItems.get(b).size - tagItems.get(a).size || cmp(a, b)).slice(0, 30).map(t => ({ tag: '#' + t, items: tagItems.get(t).size })),
+    review_needed: [...tagStatus].filter(([, st]) => st === '검토 필요' || st === '문맥 후보').map(([t]) => '#' + t),
+    ai_tag_items: aiTagItems.size, ai_text_mention_items: aiTextItems.size,
+    items_by_month: Object.fromEntries([...monthItems].sort((a, b) => cmp(a[0], b[0]))),
+    note: '주제별 항목 수는 복수 분류 집계로 합계가 분석 항목 수보다 클 수 있음. AI 관련은 언급·태그 표시이며 사용 사실이 아님'
+  };
+  return { dep, summary, tagRows, tagItems, tagStatus, tagOrig, tagTopics, subItems, pairs, authors, hnd, own, rows };
+}
+
+
+/* ---------- 의존 관련 표현: AI 언급이 있는 글에서 유형만 판정 ---------- */
+const AIW = '(?:(?<![a-z])ai(?![a-z])|chat\\s*gpt|gpt|챗\\s*gpt|챗지피티|claude|클로드|gemini|제미나이|copilot|코파일럿|인공지능)';
+const AI_ANY = new RegExp(AIW, 'i');
+const DEP = [['의존 자기보고', new RegExp(AIW + '[\\s\\S]{0,15}(없이는|없으면|없인)|의존|중독', 'i')],
+  ['사용 중단 어려움', /끊기\s*어렵|못\s*끊|끊을\s*수가?\s*없|안\s*쓰면\s*불안|계속\s*쓰게/i],
+  ['작업 위임 언급', new RegExp(AIW + '[\\s\\S]{0,12}(대신|맡겨|맡김|시켜|시킴|써\\s*줬|써줌|만들어\\s*줬|짜\\s*줬|해\\s*줬)', 'i')]];
+function depFlags(text) { const body = String(text || '').replace(TAG_RE, ' '); if (!AI_ANY.test(body)) return []; return DEP.filter(([, rx]) => rx.test(body)).map(([k]) => k); }
+
+/* ---------- zip 읽기: 필요한 JSON 항목만 꺼내고 사진·영상은 읽지 않음 ---------- */
+const WANT = /(post|reel|comment)/i, SKIP = /(liked|like|saved|viewed|seen|suggest|recommend|ads|hide|hidden|blocked|muted)/i;
+async function buf(file, a, b) { return new DataView(await file.slice(a, b).arrayBuffer()); }
+async function readZip(file) {
+  const size = file.size, tailLen = Math.min(size, 66000), tail = await buf(file, size - tailLen, size);
+  let eo = -1; for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error('zip 형식이 아님');
+  let n = tail.getUint16(eo + 10, true), cdSize = tail.getUint32(eo + 12, true), cdOff = tail.getUint32(eo + 16, true);
+  if (cdOff === 0xffffffff || n === 0xffff) {  // zip64
+    const loc = eo - 20; if (loc < 0 || tail.getUint32(loc, true) !== 0x07064b50) throw new Error('zip64 위치 정보 없음');
+    const z64 = Number(tail.getBigUint64(loc + 8, true)), r = await buf(file, z64, z64 + 56);
+    n = Number(r.getBigUint64(32, true)); cdSize = Number(r.getBigUint64(40, true)); cdOff = Number(r.getBigUint64(48, true));
+  }
+  const cd = await buf(file, cdOff, cdOff + cdSize), dec = new TextDecoder(), out = [], skipped = [];
+  for (let p = 0, k = 0; k < n && p < cdSize; k++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const method = cd.getUint16(p + 10, true); let csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true);
+    const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true); let lho = cd.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
+    for (let x = p + 46 + nl; x < p + 46 + nl + xl;) { const id = cd.getUint16(x, true), len = cd.getUint16(x + 2, true);
+      if (id === 1) { let q = x + 4; if (usize === 0xffffffff) { usize = Number(cd.getBigUint64(q, true)); q += 8; } if (csize === 0xffffffff) { csize = Number(cd.getBigUint64(q, true)); q += 8; } if (lho === 0xffffffff) lho = Number(cd.getBigUint64(q, true)); }
+      x += 4 + len; }
+    p += 46 + nl + xl + cl;
+    const base = name.split('/').pop();
+    if (!/\.json$/i.test(base)) continue;
+    if (!WANT.test(base) || SKIP.test(base)) { skipped.push(base); continue; }
+    const lh = await buf(file, lho, lho + 30), start = lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    const raw = file.slice(start, start + csize);
+    let text;
+    if (method === 0) text = await raw.text();
+    else if (method === 8) text = await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    else throw new Error(base + ': 지원하지 않는 압축 방식');
+    out.push({ name: base, text });
+  }
+  return { files: out, skipped };
+}
+const NS='http://www.w3.org/2000/svg',SLOT=['#257de0','#f47230','#00b894'],OTHER='#9aa8a8',UNCL='#d3dcdc';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function drawMap(net){const svg=$('map'),tip=$('tip');svg.replaceChildren();$('legend').replaceChildren();tip.hidden=true;svg.classList.remove('focus');
+ const nodes=(net&&net.nodes||[]).map(n=>({...n})),edges=(net&&net.edges||[]);
+ if(nodes.length<2){$('map-note').textContent='지도를 그릴 해시태그가 2개 미만입니다.';svg.style.display='none';return}
+ svg.style.display='';
+ const total=net.total_tags||nodes.length;$('map-note').textContent=`고유 태그 ${total}개 가운데 많이 쓰인 ${nodes.length}개, 함께 쓰인 관계 ${edges.length}개`;
+ // 색: 태그 수가 많은 주제 상위 3개만 색, 나머지 주제는 회색, 미분류는 연회색
+ const tc={};nodes.forEach(n=>{if(n.topic)tc[n.topic]=(tc[n.topic]||0)+n.items});
+ const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const color=n=>!n.topic?UNCL:(top.includes(n.topic)?SLOT[top.indexOf(n.topic)]:OTHER);
+ top.forEach((t,i)=>{const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=SLOT[i];s.append(t);$('legend').append(s)});
+ if(Object.keys(tc).length>3){const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=OTHER;s.append('그 밖의 주제');$('legend').append(s)}
+ if(nodes.some(n=>!n.topic)){const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=UNCL;s.append('미분류');$('legend').append(s)}
+ const idx={};nodes.forEach((n,i)=>idx[n.tag]=i);
+ const E=edges.filter(e=>e.a in idx&&e.b in idx).map(e=>({s:idx[e.a],t:idx[e.b],w:e.w}));
+ const nb=nodes.map(()=>[]);E.forEach(e=>{nb[e.s].push([e.t,e.w]);nb[e.t].push([e.s,e.w])});
+ const maxI=Math.max(...nodes.map(n=>n.items));nodes.forEach(n=>n.r=6+16*Math.sqrt(n.items/maxI));
+ // 배치: 주제별로 시작 각도를 나눈 뒤 힘 기반으로 반복 조정, 원과 이름표가 겹치지 않게 간격 확보
+ const W=1000,H=620,k=Math.sqrt(W*H/nodes.length)*.55;
+ const groups=[...new Set(nodes.map(n=>n.topic||'~'))];
+ nodes.forEach((n,i)=>{const g=groups.indexOf(n.topic||'~'),a=2*Math.PI*g/groups.length+(i%5)*.22,rad=120+((i*37)%140);n.x=W/2+rad*Math.cos(a);n.y=H/2+rad*Math.sin(a)});
+ nodes.forEach(n=>n.lw=n.tag.length*8+16);
+ let temp=60;
+ for(let it=0;it<700;it++){
+  nodes.forEach(n=>{n.dx=0;n.dy=0});
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01;const minD=a.r+b.r+Math.min(a.lw,b.lw)*.55;let f=k*k/d*.6;if(d<minD)f+=(minD-d)*1.5;dx/=d;dy/=d;a.dx+=dx*f;a.dy+=dy*f;b.dx-=dx*f;b.dy-=dy*f}
+  E.forEach(e=>{const a=nodes[e.s],b=nodes[e.t];let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01;const f=d*d/k*(.5+.5*Math.log2(1+e.w));dx/=d;dy/=d;a.dx-=dx*f;a.dy-=dy*f;b.dx+=dx*f;b.dy+=dy*f});
+  nodes.forEach(n=>{n.dx+=(W/2-n.x)*1.2;n.dy+=(H/2-n.y)*1.8;const d=Math.hypot(n.dx,n.dy)||.01,m=Math.min(d,temp);n.x+=n.dx/d*m;n.y+=n.dy/d*m});
+  temp=Math.max(.5,temp*.993)}
+ const pad=30,xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min(1.6,(W-2*pad-120)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));nodes.forEach(n=>{n.x=pad+60+(n.x-x0)*sc+((W-2*pad-120)-(x1-x0)*sc)/2;n.y=pad+(n.y-y0)*sc+((H-2*pad)-(y1-y0)*sc)/2});
+ // 이름표 자리: 오른쪽, 왼쪽, 위, 아래 순서로 원·다른 이름표와 겹치지 않는 곳을 고르고, 자리가 없으면 마우스를 올릴 때만 표시
+ const boxes=nodes.map(n=>({x:n.x-n.r,y:n.y-n.r,w:2*n.r,h:2*n.r}));
+ const hit=(q)=>boxes.some(b=>q.x<b.x+b.w&&q.x+q.w>b.x&&q.y<b.y+b.h&&q.y+q.h>b.y)||q.x<0||q.x+q.w>W||q.y<0||q.y+q.h>H;
+ nodes.map((n,i)=>i).sort((i,j)=>nodes[j].items-nodes[i].items).forEach(i=>{const n=nodes[i],tw=n.tag.length*7.2+9,th=14;
+  const cand=[[n.x+n.r+3,n.y-th/2,'start'],[n.x-n.r-3-tw,n.y-th/2,'end'],[n.x-tw/2,n.y-n.r-2-th,'middle'],[n.x-tw/2,n.y+n.r+2,'middle']];
+  for(const [x,y,anchor] of cand){const q={x,y,w:tw,h:th};if(!hit(q)){boxes.push(q);n.label={x:anchor==='start'?x:anchor==='end'?x+tw:x+tw/2,y:y+th-3,anchor};break}}});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const gE=el('g',{},svg),gN=el('g',{},svg),maxW=Math.max(1,...E.map(e=>e.w));
+ const eEls=E.map(e=>el('line',{class:'edge',x1:nodes[e.s].x,y1:nodes[e.s].y,x2:nodes[e.t].x,y2:nodes[e.t].y,'stroke-width':1+2.5*(e.w-1)/Math.max(1,maxW-1),opacity:.35+.4*e.w/maxW},gE));
+ const nEls=nodes.map((n,i)=>{const g=el('g',{class:'node',tabindex:0,'aria-label':`#${n.tag} 게시물 ${n.items}건`},gN);
+  el('circle',{class:'dot',cx:n.x,cy:n.y,r:n.r,fill:color(n)},g);
+  if(n.label){const t=el('text',{x:n.label.x,y:n.label.y,'text-anchor':n.label.anchor},g);t.textContent='#'+n.tag}
+  const hit=el('circle',{class:'hit',cx:n.x,cy:n.y,r:Math.max(n.r+6,14)},g);
+  const show=ev=>{svg.classList.add('focus');g.classList.add('on');nb[i].forEach(([j])=>nEls[j].classList.add('on'));E.forEach((e,ei)=>{if(e.s===i||e.t===i)eEls[ei].classList.add('on')});
+   const strong=[...nb[i]].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([j,w])=>'#'+nodes[j].tag+(w>1?` ${w}회`:''));
+   tip.replaceChildren();const b=document.createElement('b');b.textContent='#'+n.tag;const l1=document.createElement('div');l1.textContent=`포함 게시물 ${n.items}건 · ${n.topic?n.topic+(n.subtopic?' · '+n.subtopic:''):'미분류'} · 연결 ${nb[i].length}개`;const l2=document.createElement('span');l2.textContent=strong.length?'가장 강한 이웃: '+strong.join(', '):'함께 쓰인 태그 없음';tip.append(b,l1,l2);tip.hidden=false;
+   const box=svg.getBoundingClientRect(),wrap=svg.parentElement.getBoundingClientRect(),px=box.left-wrap.left+svg.parentElement.scrollLeft+n.x/W*box.width,py=box.top-wrap.top+n.y/H*box.height;
+   const wp=svg.parentElement;tip.style.left=Math.max(wp.scrollLeft,Math.min(px+12,wp.scrollLeft+wp.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px'};
+  const hide=()=>{svg.classList.remove('focus');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));tip.hidden=true};
+  g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);
+  return g});
+}
+
+/* ---------- 결과 자료 만들기: 로컬 서버 응답과 같은 모양 ---------- */
+function toData(res, diag, s, e) {
+  const S = res.summary, firstRow = new Map();
+  for (const r of res.tagRows) if (!firstRow.has(r.hashtag_normalized)) firstRow.set(r.hashtag_normalized, r);
+  const hashtags = [...res.tagItems].map(([t, set]) => { const r = firstRow.get(t) || {}; return { tag: '#' + t, items: set.size, topic: r.parent_topic || '', subtopic: r.subtopic || '', status: res.tagStatus.get(t) }; })
+    .sort((a, b) => b.items - a.items || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
+  const keep = hashtags.slice(0, 60).map(h => h.tag.slice(1)), ks = new Set(keep), edges = [];
+  for (const [k, w] of res.pairs) { const [a, b] = k.split(' + '); if (ks.has(a) && ks.has(b)) edges.push({ a, b, w }); }
+  edges.sort((x, y) => y.w - x.w);
+  const topics = Object.entries(S.parent_topic_items || {}).map(([k, v]) => ({ topic: k, items: Math.max(...Object.values(v)) })).sort((a, b) => b.items - a.items);
+  const dates = res.rows.map(r => r.date).filter(d => d && (!s || d >= s) && (!e || d <= e)).sort();
+  const ex = Object.entries(S.excluded || {}).map(([k, v]) => `${k} ${v}건`).join(', ');
+  const cov = S.coverage_unique_auto_or_rule;
+  return { analyzed_items: S.items_analyzed,
+    collection_scope: `파일 ${diag.files.length}개에서 ${S.records_read}건 읽음, ${S.items_analyzed}건 분석` + (ex ? `, 제외 ${ex}` : '') + (dates.length ? `, 기간 ${dates[0]}~${dates[dates.length - 1]}` : ''),
+    coverage: typeof cov === 'number' ? `태그 분류율 ${Math.round(cov * 100)}%` : '태그 없음',
+    items_with_tags: S.items_with_tags, unique_tags: S.unique_tags, ai_tag_items: S.ai_tag_items, ai_text_mention_items: S.ai_text_mention_items,
+    hashtags, topics, dependence_related_expressions: res.dep, items_by_month: S.items_by_month,
+    tag_network: { nodes: keep.map(t => { const h = hashtags.find(x => x.tag === '#' + t); return { tag: t, items: h.items, topic: h.topic, subtopic: h.subtopic, status: h.status }; }), edges, total_tags: hashtags.length } };
+}
+function addRow(id,values,num){const tr=document.createElement('tr');values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'');if(num&&num.includes(i))td.className='n';tr.append(td)});$(id).append(tr)}
+function empty(id,cols,text){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent=text;td.className='st';tr.append(td);$(id).append(tr)}
+DICT = loadDict($('dict-default').textContent.trim());
+$('files').addEventListener('change', () => { const f = [...$('files').files]; $('picked').textContent = f.length ? f.map(x => x.name).join(', ') : ''; });
+$('form').addEventListener('submit', async ev => { ev.preventDefault();
+  const files = [...$('files').files], s = $('start').value, e = $('end').value;
+  if (!files.length) { $('status').className = 'err'; $('status').textContent = '파일을 고르세요.'; return; }
+  if (s && e && s > e) { $('status').className = 'err'; $('status').textContent = '시작일이 종료일보다 늦습니다.'; return; }
+  $('results').hidden = true; $('go').disabled = true; $('status').className = ''; $('status').textContent = '파일을 읽는 중입니다. 파일은 이 브라우저 안에서만 처리됩니다.';
+  try {
+    rawFiles = []; const skipped = [];
+    for (const f of files) {
+      if (/\.zip$/i.test(f.name)) { const z = await readZip(f); rawFiles.push(...z.files); skipped.push(...z.skipped); }
+      else if (/\.(json|csv)$/i.test(f.name)) rawFiles.push({ name: f.name, text: await f.text() });
+      else skipped.push(f.name);
+    }
+    if (!rawFiles.length) throw Error('게시물·릴스·댓글 JSON을 찾지 못했습니다. Instagram 내보내기를 JSON 형식으로 받았는지 확인하세요.');
+    const res = analyze({ start: s, end: e }), diag = { files: res.summary.files };
+    if (!res.summary.items_analyzed) throw Error(`읽은 레코드 ${res.summary.records_read}건 가운데 분석할 게시물이 없습니다.`);
+    const data = toData(res, diag, s, e);
+['tags','signals','topics','months'].forEach(id=>$(id).replaceChildren());
+$('scope').textContent=data.collection_scope||'';$('k-items').textContent=data.analyzed_items;$('k-tagged').textContent=data.items_with_tags;$('k-tags').textContent=data.unique_tags;$('k-cov').textContent=(data.coverage||'').replace('태그 분류율 ','');
+for(const x of data.topics||[])addRow('topics',[x.topic,x.items],[1]);if(!(data.topics||[]).length)empty('topics',2,'분류된 주제 없음');
+for(const [k,v] of Object.entries(data.dependence_related_expressions||{}))addRow('signals',[k,v],[1]);
+$('ai').textContent='AI 태그 게시물 '+(data.ai_tag_items||0)+'건, 본문 AI 언급 게시물 '+(data.ai_text_mention_items||0)+'건';
+for(const x of data.hashtags||[])addRow('tags',[x.tag,x.items,x.topic?(x.topic+(x.subtopic?' · '+x.subtopic:'')):'',x.status],[1]);if(!(data.hashtags||[]).length)empty('tags',4,'해시태그 없음');
+for(const [m,v] of Object.entries(data.items_by_month||{}))addRow('months',[m,v],[1]);if(!Object.keys(data.items_by_month||{}).length)empty('months',2,'날짜 확인된 게시물 없음');
+drawMap(data.tag_network);
+    $('results').hidden = false;
+    $('status').textContent = `분석 완료. 읽은 파일: ${rawFiles.map(f => f.name).join(', ')}` + (skipped.length ? `\n읽지 않은 파일 ${skipped.length}개: 좋아요·저장·광고 등 본인 게시물이 아닌 기록` : '');
+  } catch (err) { $('status').className = 'err'; $('status').textContent = '분석 불가: ' + err.message; }
+  finally { $('go').disabled = false; }
+});
+
+})();
+</script></body></html>
