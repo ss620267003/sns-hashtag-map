@@ -16,7 +16,7 @@
 <article class="card"><h2>의존 관련 표현</h2><p>AI 언급이 있는 게시물에서 사용 중단 어려움, 의존 자기보고, 작업 위임 언급을 셉니다.</p><table><thead><tr><th>표현 유형</th><th class="n">게시물</th></tr></thead><tbody id="signals"></tbody></table><p id="ai"></p><p class="notice">표현 출현은 심리적 의존도 점수나 실제 AI 사용 여부가 아닙니다.</p></article></section>
 <section class="card"><h2>해시태그 분석</h2><div class="scroll"><table><thead><tr><th>태그</th><th class="n">포함 게시물</th><th>주제</th><th>분류 상태</th></tr></thead><tbody id="tags"></tbody></table></div></section>
 <section class="card"><h2>월별 게시물</h2><table><thead><tr><th>월</th><th class="n">게시물</th></tr></thead><tbody id="months"></tbody></table></section>
-</div></main><script id="dict-default" type="text/csv">dictionary_version,topic_id,parent_topic,subtopic,tag,match_type,note
+<section class="card" id="send-card"><h2>결과 보내기</h2><p>아래 내용만 보냅니다. 캡션 원문, 메시지, 계정 이름은 들어가지 않습니다. 메일로 보내기를 누르면 메일 앱이 열리고, 직접 전송을 눌러야 보내집니다.</p><label style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><input type="checkbox" id="send-tags"> 해시태그 목록 포함, 많이 쓴 순서로 30개</label><pre id="send-preview" style="white-space:pre-wrap;background:#f2f7f6;border-radius:8px;padding:12px;font-size:13px;max-height:260px;overflow:auto"></pre><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="send-mail" type="button">메일로 보내기</button><button id="send-file" type="button" style="background:#53676b">결과 파일 내려받기</button></div><p><small id="send-note"></small></p></section></div></main><script id="dict-default" type="text/csv">dictionary_version,topic_id,parent_topic,subtopic,tag,match_type,note
 1.1,T01-01,일상·생활,일상 기록,일상,exact,"초기 후보, 수작업 검증 전"
 1.1,T01-01,일상·생활,일상 기록,데일리,exact,"초기 후보, 수작업 검증 전"
 1.1,T01-01,일상·생활,일상 기록,일상스타그램,exact,"초기 후보, 수작업 검증 전"
@@ -552,6 +552,43 @@ function toData(res, diag, s, e) {
 }
 function addRow(id,values,num){const tr=document.createElement('tr');values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'');if(num&&num.includes(i))td.className='n';tr.append(td)});$(id).append(tr)}
 function empty(id,cols,text){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent=text;td.className='st';tr.append(td);$(id).append(tr)}
+
+/* ---------- 결과 보내기: 집계만, 테스터가 직접 전송 ---------- */
+const RECEIVER = '';  // 결과를 받을 메일 주소
+let LAST = null;
+function payload() {
+  const d = LAST.data, inv = LAST.inv, withTags = $('send-tags').checked;
+  const o = { tool: 'sns-hashtag-map', analyzed_at: new Date().toISOString().slice(0, 10), period: LAST.period,
+    analyzed_items: d.analyzed_items, items_with_tags: d.items_with_tags, unique_tags: d.unique_tags, coverage: d.coverage,
+    topics: Object.fromEntries(d.topics.map(t => [t.topic, t.items])), dependence_related_expressions: d.dependence_related_expressions,
+    ai_tag_items: d.ai_tag_items, ai_text_mention_items: d.ai_text_mention_items, items_by_month: d.items_by_month,
+    export_items: inv ? Object.fromEntries([...inv].filter(([, v]) => v.files).map(([k, v]) => [k, v.records])) : {} };
+  if (withTags) o.hashtags = Object.fromEntries(d.hashtags.slice(0, 30).map(h => [h.tag, h.items]));
+  return o;
+}
+function payloadText(o) {
+  const kv = x => Object.entries(x || {}).map(([k, v]) => `${k} ${v}`).join(', ') || '없음';
+  return [`[SNS 해시태그 지도 결과] ${o.analyzed_at}`, `분석 기간: ${o.period}`,
+    `분석 게시물 ${o.analyzed_items}, 태그 포함 ${o.items_with_tags}, 고유 태그 ${o.unique_tags}, ${o.coverage}`,
+    `주제별 게시물: ${kv(o.topics)}`, `의존 관련 표현: ${kv(o.dependence_related_expressions)}`,
+    `AI 태그 게시물 ${o.ai_tag_items}, 본문 AI 언급 게시물 ${o.ai_text_mention_items}`,
+    `내보내기 항목별 기록: ${kv(o.export_items)}`, `월별 게시물: ${kv(o.items_by_month)}`]
+    .concat(o.hashtags ? [`해시태그: ${kv(o.hashtags)}`] : []).join('\n');
+}
+function refreshSend() { if (!LAST) return; $('send-preview').textContent = payloadText(payload()); }
+$('send-tags').addEventListener('change', refreshSend);
+$('send-mail').addEventListener('click', () => {
+  if (!RECEIVER) { $('send-note').textContent = '받는 메일 주소가 아직 설정되지 않았습니다. 결과 파일 내려받기를 이용하세요.'; return; }
+  let body = payloadText(payload()); if (body.length > 1800) body = body.slice(0, 1800) + '\n…길이 제한으로 생략. 전체는 결과 파일 참고';
+  location.href = 'mailto:' + RECEIVER + '?subject=' + encodeURIComponent('[SNS 해시태그 지도] 테스트 결과') + '&body=' + encodeURIComponent(body);
+  $('send-note').textContent = '메일 앱에서 전송을 누르면 보내집니다. 메일 앱이 열리지 않으면 결과 파일을 내려받아 ' + RECEIVER + ' 로 첨부해 보내 주세요.';
+});
+$('send-file').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(payload(), null, 1)], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'sns-hashtag-map-result-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('send-note').textContent = '결과 파일을 저장했습니다.' + (RECEIVER ? ' ' + RECEIVER + ' 로 첨부해 보내 주세요.' : '');
+});
 DICT = loadDict($('dict-default').textContent.trim());
 $('files').addEventListener('change', () => { const f = [...$('files').files]; $('picked').textContent = f.length ? f.map(x => x.name).join(', ') : ''; });
 $('form').addEventListener('submit', async ev => { ev.preventDefault();
@@ -572,6 +609,8 @@ $('form').addEventListener('submit', async ev => { ev.preventDefault();
     if (!res.summary.items_analyzed) throw Error(`읽은 레코드 ${res.summary.records_read}건 가운데 분석할 게시물이 없습니다.`);
     const data = toData(res, diag, s, e);
     renderInventory(inv); $('inv-card').hidden = !all.length;
+    LAST = { data, inv: all.length ? inv : null, period: (s || e) ? `${s || '처음'} ~ ${e || '끝'}` : '전체' }; refreshSend();
+    $('send-mail').disabled = false; if (!RECEIVER) $('send-note').textContent = '받는 메일 주소가 설정되지 않아 메일 보내기는 아직 동작하지 않습니다.';
 ['tags','signals','topics','months'].forEach(id=>$(id).replaceChildren());
 $('scope').textContent=data.collection_scope||'';$('k-items').textContent=data.analyzed_items;$('k-tagged').textContent=data.items_with_tags;$('k-tags').textContent=data.unique_tags;$('k-cov').textContent=(data.coverage||'').replace('태그 분류율 ','');
 for(const x of data.topics||[])addRow('topics',[x.topic,x.items],[1]);if(!(data.topics||[]).length)empty('topics',2,'분류된 주제 없음');
