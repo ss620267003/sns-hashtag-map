@@ -38,9 +38,10 @@ AI_TEXT = re.compile(r'chat\s*gpt|챗\s*gpt|챗지피티|claude|클로드|gemini
                      r'|(^|[^a-z])ai([^a-z]|$)|인공지능|생성형', re.I)
 AI_WORD = r'(?:(?<![a-z])ai(?![a-z])|chat\s*gpt|gpt|챗\s*gpt|챗지피티|claude|클로드|gemini|제미나이|copilot|코파일럿|인공지능)'
 DEPENDENCE = {
-    '의존 자기보고': re.compile(AI_WORD + r'.{0,15}(없이는|없으면|없인)|의존|중독', re.I | re.S),
+    '의존 자기보고': re.compile(AI_WORD + r'[\s\S]{0,15}(없이는|없으면|없인)|' + AI_WORD + r'[\s\S]{0,10}(의존(?!성)|중독)', re.I),
     '사용 중단 어려움': re.compile(r'끊기\s*어렵|못\s*끊|끊을\s*수가?\s*없|안\s*쓰면\s*불안|계속\s*쓰게', re.I),
-    '작업 위임 언급': re.compile(AI_WORD + r'.{0,12}(대신|맡겨|맡김|시켜|시킴|써\s*줬|써줌|만들어\s*줬|짜\s*줬|해\s*줬)', re.I | re.S),
+    '작업 위임 언급': re.compile(AI_WORD + r'[\s\S]{0,12}(대신|맡겨|맡김|맡겼|시켜|시킴|시켰|써\s*줬|써줌|만들어\s*줬|짜\s*줬|해\s*줬)|'
+                          + AI_WORD + r'\s*(으로|로)[\s\S]{0,10}(만들었|만듦|작성했|썼다|짰다|그렸)', re.I),
 }
 AI_ANY = re.compile(AI_WORD, re.I)
 

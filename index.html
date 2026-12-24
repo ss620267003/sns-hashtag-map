@@ -392,9 +392,9 @@ function analyze(opt) {
 /* ---------- 의존 관련 표현: AI 언급이 있는 글에서 유형만 판정 ---------- */
 const AIW = '(?:(?<![a-z])ai(?![a-z])|chat\\s*gpt|gpt|챗\\s*gpt|챗지피티|claude|클로드|gemini|제미나이|copilot|코파일럿|인공지능)';
 const AI_ANY = new RegExp(AIW, 'i');
-const DEP = [['의존 자기보고', new RegExp(AIW + '[\\s\\S]{0,15}(없이는|없으면|없인)|의존|중독', 'i')],
+const DEP = [['의존 자기보고', new RegExp(AIW + '[\\s\\S]{0,15}(없이는|없으면|없인)|' + AIW + '[\\s\\S]{0,10}(의존(?!성)|중독)', 'i')],
   ['사용 중단 어려움', /끊기\s*어렵|못\s*끊|끊을\s*수가?\s*없|안\s*쓰면\s*불안|계속\s*쓰게/i],
-  ['작업 위임 언급', new RegExp(AIW + '[\\s\\S]{0,12}(대신|맡겨|맡김|시켜|시킴|써\\s*줬|써줌|만들어\\s*줬|짜\\s*줬|해\\s*줬)', 'i')]];
+  ['작업 위임 언급', new RegExp(AIW + '[\\s\\S]{0,12}(대신|맡겨|맡김|맡겼|시켜|시킴|시켰|써\\s*줬|써줌|만들어\\s*줬|짜\\s*줬|해\\s*줬)|' + AIW + '\\s*(으로|로)[\\s\\S]{0,10}(만들었|만듦|작성했|썼다|짰다|그렸)', 'i')]];
 function depFlags(text) { const body = String(text || '').replace(TAG_RE, ' '); if (!AI_ANY.test(body)) return []; return DEP.filter(([, rx]) => rx.test(body)).map(([k]) => k); }
 
 /* ---------- zip 읽기: 필요한 JSON 항목만 꺼내고 사진·영상은 읽지 않음 ---------- */
