@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNS 계정 태그·의존 관련 표현 분석</title><style>
+:root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#172e32;background:#f2f6f6}*{box-sizing:border-box}main{max-width:1050px;margin:38px auto;padding:0 20px}header{margin-bottom:26px}h1{font-size:28px;margin-bottom:8px}h2{font-size:19px;margin:0 0 12px}p{color:#53676b;line-height:1.6}.card{background:white;border:1px solid #dbe5e5;border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #173c4210}.form{display:flex;gap:10px;flex-wrap:wrap}input{padding:14px;border:1px solid #b7c9c9;border-radius:8px;font-size:16px;font-family:inherit}#url{flex:1 1 360px;min-width:0}.dates{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.dates input{padding:9px 10px;font-size:15px}button{background:#087c70;border:0;color:white;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:16px}button:disabled{opacity:.55;cursor:wait}table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid #e5eded;text-align:left;font-size:15px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{background:#f2f7f6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid .card{margin:0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#f2f7f6;border-radius:10px;padding:14px}.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}.kpi span{color:#53676b;font-size:14px}.notice{background:#fff7e7;padding:12px;border-radius:8px;color:#6e4d12}#status{white-space:pre-wrap;margin-top:12px}#status.err{color:#a1260d}small{color:#64777a}.scroll{max-height:420px;overflow:auto}.st{font-size:13px;color:#53676b}.map-wrap{position:relative;overflow-x:auto}#map{width:100%;min-width:720px;height:auto;display:block;background:#fbfdfd;border:1px solid #e5eded;border-radius:10px;touch-action:none}#map .edge{stroke:#9fb1b1;stroke-linecap:round}#map .node circle.dot{stroke:#fff;stroke-width:2}#map .node text{font-size:12px;fill:#172e32;paint-order:stroke;stroke:#fbfdfd;stroke-width:3px;stroke-linejoin:round;pointer-events:none}#map .node .hit{fill:transparent;cursor:pointer}#map.focus .edge{opacity:.08}#map.focus .node{opacity:.18}#map.focus .edge.on,#map.focus .node.on{opacity:1}.legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px;font-size:14px;color:#53676b}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.tip{position:absolute;width:max-content;pointer-events:none;background:#fff;border:1px solid #dbe5e5;border-radius:10px;padding:10px 12px;box-shadow:0 4px 16px #173c4222;font-size:13px;line-height:1.5;max-width:280px;color:#172e32}.tip b{font-size:15px}.tip span{color:#53676b}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style></head><body><main><header><h1>SNS 계정 태그·의존 관련 표현 분석</h1><p>내 Instagram 프로필 URL을 입력하면 게시물의 해시태그를 주제별로 분류하고, AI 의존 관련 표현을 따로 집계합니다.</p></header>
+<section class="card"><label for="url"><strong>계정 프로필 URL</strong></label>
+<form id="form" style="margin-top:12px"><div class="form"><input id="url" type="text" required placeholder="https://instagram.com/계정명" autocomplete="url"><button id="go">분석 실행</button></div>
+<div class="dates"><label for="start">기간</label><input id="start" type="date"> ~ <input id="end" type="date" aria-label="종료일"><small>비우면 전체 기간</small></div></form>
+<p><small>로그인한 본인 Instagram 계정의 프로필 주소만 지원합니다. 처음 실행하면 수집용 브라우저 창이 따로 뜨며, 그 창에서 Instagram에 로그인하면 이어서 수집합니다. 캡션 원문은 저장하지 않고 해시태그, 날짜, 유형, 표현 유형만 남깁니다.</small></p>
+<div id="status" role="status" aria-live="polite"></div></section>
+<div id="results" hidden>
+<section class="card"><h2>해시태그 키워드 지도</h2><p id="map-note"></p><div class="legend" id="legend"></div><div class="map-wrap"><svg id="map" role="img" aria-label="해시태그 키워드 지도"></svg><div class="tip" id="tip" hidden></div></div><p><small>원 크기는 그 태그가 쓰인 게시물 수, 선은 같은 게시물에 함께 쓰인 관계와 횟수입니다. 원에 마우스를 올리면 연결된 태그만 강조합니다. 숫자는 아래 해시태그 표에 있습니다.</small></p></section>
+<section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span>분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
+<section class="grid"><article class="card"><h2>주제별 게시물</h2><table><thead><tr><th>주제</th><th class="n">게시물</th></tr></thead><tbody id="topics"></tbody></table></article>
+<article class="card"><h2>의존 관련 표현</h2><p>AI 언급이 있는 게시물에서 사용 중단 어려움, 의존 자기보고, 작업 위임 언급을 셉니다.</p><table><thead><tr><th>표현 유형</th><th class="n">게시물</th></tr></thead><tbody id="signals"></tbody></table><p id="ai"></p><p class="notice">표현 출현은 심리적 의존도 점수나 실제 AI 사용 여부가 아닙니다.</p></article></section>
+<section class="card"><h2>해시태그 분석</h2><div class="scroll"><table><thead><tr><th>태그</th><th class="n">포함 게시물</th><th>주제</th><th>분류 상태</th></tr></thead><tbody id="tags"></tbody></table></div></section>
+<section class="card"><h2>월별 게시물</h2><table><thead><tr><th>월</th><th class="n">게시물</th></tr></thead><tbody id="months"></tbody></table><p><small id="folder"></small></p></section>
+</div></main><script>
+const $=id=>document.getElementById(id);
+function addRow(id,values,num){const tr=document.createElement('tr');values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'');if(num&&num.includes(i))td.className='n';tr.append(td)});$(id).append(tr)}
+function empty(id,cols,text){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent=text;td.className='st';tr.append(td);$(id).append(tr)}
+
+const NS='http://www.w3.org/2000/svg',SLOT=['#257de0','#f47230','#00b894'],OTHER='#9aa8a8',UNCL='#d3dcdc';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function drawMap(net){const svg=$('map'),tip=$('tip');svg.replaceChildren();$('legend').replaceChildren();tip.hidden=true;svg.classList.remove('focus');
+ const nodes=(net&&net.nodes||[]).map(n=>({...n})),edges=(net&&net.edges||[]);
+ if(nodes.length<2){$('map-note').textContent='지도를 그릴 해시태그가 2개 미만입니다.';svg.style.display='none';return}
+ svg.style.display='';
+ const total=net.total_tags||nodes.length;$('map-note').textContent=`고유 태그 ${total}개 가운데 많이 쓰인 ${nodes.length}개, 함께 쓰인 관계 ${edges.length}개`;
+ // 색: 태그 수가 많은 주제 상위 3개만 색, 나머지 주제는 회색, 미분류는 연회색
+ const tc={};nodes.forEach(n=>{if(n.topic)tc[n.topic]=(tc[n.topic]||0)+n.items});
+ const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const color=n=>!n.topic?UNCL:(top.includes(n.topic)?SLOT[top.indexOf(n.topic)]:OTHER);
+ top.forEach((t,i)=>{const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=SLOT[i];s.append(t);$('legend').append(s)});
+ if(Object.keys(tc).length>3){const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=OTHER;s.append('그 밖의 주제');$('legend').append(s)}
+ if(nodes.some(n=>!n.topic)){const s=document.createElement('span');s.innerHTML='<i></i>';s.firstChild.style.background=UNCL;s.append('미분류');$('legend').append(s)}
+ const idx={};nodes.forEach((n,i)=>idx[n.tag]=i);
+ const E=edges.filter(e=>e.a in idx&&e.b in idx).map(e=>({s:idx[e.a],t:idx[e.b],w:e.w}));
+ const nb=nodes.map(()=>[]);E.forEach(e=>{nb[e.s].push([e.t,e.w]);nb[e.t].push([e.s,e.w])});
+ const maxI=Math.max(...nodes.map(n=>n.items));nodes.forEach(n=>n.r=6+16*Math.sqrt(n.items/maxI));
+ // 배치: 주제별로 시작 각도를 나눈 뒤 힘 기반으로 반복 조정, 원과 이름표가 겹치지 않게 간격 확보
+ const W=1000,H=620,k=Math.sqrt(W*H/nodes.length)*.55;
+ const groups=[...new Set(nodes.map(n=>n.topic||'~'))];
+ nodes.forEach((n,i)=>{const g=groups.indexOf(n.topic||'~'),a=2*Math.PI*g/groups.length+(i%5)*.22,rad=120+((i*37)%140);n.x=W/2+rad*Math.cos(a);n.y=H/2+rad*Math.sin(a)});
+ nodes.forEach(n=>n.lw=n.tag.length*8+16);
+ let temp=60;
+ for(let it=0;it<700;it++){
+  nodes.forEach(n=>{n.dx=0;n.dy=0});
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01;const minD=a.r+b.r+Math.min(a.lw,b.lw)*.55;let f=k*k/d*.6;if(d<minD)f+=(minD-d)*1.5;dx/=d;dy/=d;a.dx+=dx*f;a.dy+=dy*f;b.dx-=dx*f;b.dy-=dy*f}
+  E.forEach(e=>{const a=nodes[e.s],b=nodes[e.t];let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01;const f=d*d/k*(.5+.5*Math.log2(1+e.w));dx/=d;dy/=d;a.dx-=dx*f;a.dy-=dy*f;b.dx+=dx*f;b.dy+=dy*f});
+  nodes.forEach(n=>{n.dx+=(W/2-n.x)*1.2;n.dy+=(H/2-n.y)*1.8;const d=Math.hypot(n.dx,n.dy)||.01,m=Math.min(d,temp);n.x+=n.dx/d*m;n.y+=n.dy/d*m});
+  temp=Math.max(.5,temp*.993)}
+ const pad=30,xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min(1.6,(W-2*pad-120)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));nodes.forEach(n=>{n.x=pad+60+(n.x-x0)*sc+((W-2*pad-120)-(x1-x0)*sc)/2;n.y=pad+(n.y-y0)*sc+((H-2*pad)-(y1-y0)*sc)/2});
+ // 이름표 자리: 오른쪽, 왼쪽, 위, 아래 순서로 원·다른 이름표와 겹치지 않는 곳을 고르고, 자리가 없으면 마우스를 올릴 때만 표시
+ const boxes=nodes.map(n=>({x:n.x-n.r,y:n.y-n.r,w:2*n.r,h:2*n.r}));
+ const hit=(q)=>boxes.some(b=>q.x<b.x+b.w&&q.x+q.w>b.x&&q.y<b.y+b.h&&q.y+q.h>b.y)||q.x<0||q.x+q.w>W||q.y<0||q.y+q.h>H;
+ nodes.map((n,i)=>i).sort((i,j)=>nodes[j].items-nodes[i].items).forEach(i=>{const n=nodes[i],tw=n.tag.length*7.2+9,th=14;
+  const cand=[[n.x+n.r+3,n.y-th/2,'start'],[n.x-n.r-3-tw,n.y-th/2,'end'],[n.x-tw/2,n.y-n.r-2-th,'middle'],[n.x-tw/2,n.y+n.r+2,'middle']];
+  for(const [x,y,anchor] of cand){const q={x,y,w:tw,h:th};if(!hit(q)){boxes.push(q);n.label={x:anchor==='start'?x:anchor==='end'?x+tw:x+tw/2,y:y+th-3,anchor};break}}});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const gE=el('g',{},svg),gN=el('g',{},svg),maxW=Math.max(1,...E.map(e=>e.w));
+ const eEls=E.map(e=>el('line',{class:'edge',x1:nodes[e.s].x,y1:nodes[e.s].y,x2:nodes[e.t].x,y2:nodes[e.t].y,'stroke-width':1+2.5*(e.w-1)/Math.max(1,maxW-1),opacity:.35+.4*e.w/maxW},gE));
+ const nEls=nodes.map((n,i)=>{const g=el('g',{class:'node',tabindex:0,'aria-label':`#${n.tag} 게시물 ${n.items}건`},gN);
+  el('circle',{class:'dot',cx:n.x,cy:n.y,r:n.r,fill:color(n)},g);
+  if(n.label){const t=el('text',{x:n.label.x,y:n.label.y,'text-anchor':n.label.anchor},g);t.textContent='#'+n.tag}
+  const hit=el('circle',{class:'hit',cx:n.x,cy:n.y,r:Math.max(n.r+6,14)},g);
+  const show=ev=>{svg.classList.add('focus');g.classList.add('on');nb[i].forEach(([j])=>nEls[j].classList.add('on'));E.forEach((e,ei)=>{if(e.s===i||e.t===i)eEls[ei].classList.add('on')});
+   const strong=[...nb[i]].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([j,w])=>'#'+nodes[j].tag+(w>1?` ${w}회`:''));
+   tip.replaceChildren();const b=document.createElement('b');b.textContent='#'+n.tag;const l1=document.createElement('div');l1.textContent=`포함 게시물 ${n.items}건 · ${n.topic?n.topic+(n.subtopic?' · '+n.subtopic:''):'미분류'} · 연결 ${nb[i].length}개`;const l2=document.createElement('span');l2.textContent=strong.length?'가장 강한 이웃: '+strong.join(', '):'함께 쓰인 태그 없음';tip.append(b,l1,l2);tip.hidden=false;
+   const box=svg.getBoundingClientRect(),wrap=svg.parentElement.getBoundingClientRect(),px=box.left-wrap.left+svg.parentElement.scrollLeft+n.x/W*box.width,py=box.top-wrap.top+n.y/H*box.height;
+   const wp=svg.parentElement;tip.style.left=Math.max(wp.scrollLeft,Math.min(px+12,wp.scrollLeft+wp.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px'};
+  const hide=()=>{svg.classList.remove('focus');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));tip.hidden=true};
+  g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);
+  return g});
+}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const s=$('start').value,en=$('end').value;if(s&&en&&s>en){$('status').className='err';$('status').textContent='시작일이 종료일보다 늦습니다.';return}
+$('results').hidden=true;$('go').disabled=true;$('status').className='';$('status').textContent='수집 중입니다. 게시물 수에 따라 몇 분 걸립니다.\n처음 실행이면 따로 뜬 브라우저 창에서 Instagram에 로그인하세요.';
+try{const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('url').value.trim(),start:s,end:en})});let data;try{data=await res.json()}catch{throw Error('서버 응답 오류 '+res.status)}if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'API 오류 '+res.status);
+['tags','signals','topics','months'].forEach(id=>$(id).replaceChildren());
+$('scope').textContent=data.collection_scope||'';$('k-items').textContent=data.analyzed_items;$('k-tagged').textContent=data.items_with_tags;$('k-tags').textContent=data.unique_tags;$('k-cov').textContent=(data.coverage||'').replace('태그 분류율 ','');
+for(const x of data.topics||[])addRow('topics',[x.topic,x.items],[1]);if(!(data.topics||[]).length)empty('topics',2,'분류된 주제 없음');
+for(const [k,v] of Object.entries(data.dependence_related_expressions||{}))addRow('signals',[k,v],[1]);
+$('ai').textContent='AI 태그 게시물 '+(data.ai_tag_items||0)+'건, 본문 AI 언급 게시물 '+(data.ai_text_mention_items||0)+'건';
+for(const x of data.hashtags||[])addRow('tags',[x.tag,x.items,x.topic?(x.topic+(x.subtopic?' · '+x.subtopic:'')):'',x.status],[1]);if(!(data.hashtags||[]).length)empty('tags',4,'해시태그 없음');
+for(const [m,v] of Object.entries(data.items_by_month||{}))addRow('months',[m,v],[1]);if(!Object.keys(data.items_by_month||{}).length)empty('months',2,'날짜 확인된 게시물 없음');
+drawMap(data.tag_network);$('folder').textContent='결과 파일: '+(data.result_folder||'');$('results').hidden=false;$('status').textContent='분석 완료';}
+catch(err){$('status').className='err';$('status').textContent='분석 불가: '+err.message}finally{$('go').disabled=false}});
+</script></body></html>
