@@ -1,17 +1,23 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<title>Instagram 해시태그 키워드 지도</title><meta name="claude:search" content="Instagram 내보내기 ZIP을 올리면 내가 쓴 해시태그를 주제별로 분류하고 함께 쓴 태그를 키워드 지도로 그리는 분석 페이지. 파일은 브라우저 안에서만 처리하고, 집계 결과를 Google 설문지로 제출할 수 있음. 해시태그 분석기, 키워드 네트워크."><style>
-:root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#172e32;background:#f2f6f6}*{box-sizing:border-box}main{max-width:1050px;margin:38px auto;padding:0 20px}header{margin-bottom:26px}h1{font-size:28px;margin-bottom:8px}h2{font-size:19px;margin:0 0 12px}p{color:#53676b;line-height:1.6}.card{background:white;border:1px solid #dbe5e5;border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #173c4210}.form{display:flex;gap:10px;flex-wrap:wrap}input{padding:14px;border:1px solid #b7c9c9;border-radius:8px;font-size:16px;font-family:inherit}#url{flex:1 1 360px;min-width:0}.dates{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.dates input{padding:9px 10px;font-size:15px}button{background:#087c70;border:0;color:white;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:16px}button:disabled{opacity:.55;cursor:wait}table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid #e5eded;text-align:left;font-size:15px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{background:#f2f7f6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid .card{margin:0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#f2f7f6;border-radius:10px;padding:14px}.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}.kpi span{color:#53676b;font-size:14px}.notice{background:#fff7e7;padding:12px;border-radius:8px;color:#6e4d12}#status{white-space:pre-wrap;margin-top:12px}#status.err{color:#a1260d}small{color:#64777a}.scroll{max-height:420px;overflow:auto}.st{font-size:13px;color:#53676b}.map-wrap{position:relative;overflow-x:auto}#map{width:100%;min-width:720px;height:auto;display:block;background:#fbfdfd;border:1px solid #e5eded;border-radius:10px;touch-action:none}#map .edge{stroke:#9fb1b1;stroke-linecap:round}#map .node circle.dot{stroke:#fff;stroke-width:2}#map .node text{font-size:12px;fill:#172e32;paint-order:stroke;stroke:#fbfdfd;stroke-width:3px;stroke-linejoin:round;pointer-events:none}#map .node .hit{fill:transparent;cursor:pointer}#map.focus .edge{opacity:.08}#map.focus .node{opacity:.18}#map.focus .edge.on,#map.focus .node.on{opacity:1}.legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px;font-size:14px;color:#53676b}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.tip{position:absolute;width:max-content;pointer-events:none;background:#fff;border:1px solid #dbe5e5;border-radius:10px;padding:10px 12px;box-shadow:0 4px 16px #173c4222;font-size:13px;line-height:1.5;max-width:280px;color:#172e32}.tip b{font-size:15px}.tip span{color:#53676b}
+<title>Instagram 해시태그 키워드 지도</title><meta name="claude:search" content="계정 이름으로 찾은 Google 검색 결과나 Instagram 내보내기 ZIP에서 내가 쓴 해시태그를 주제별로 분류하고 함께 쓴 태그를 키워드 지도로 그리는 분석 페이지. 파일은 브라우저 안에서만 처리하고, 집계 결과를 Google 설문지로 제출할 수 있음. 해시태그 분석기, 키워드 네트워크."><style>
+:root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#172e32;background:#f2f6f6}*{box-sizing:border-box}main{max-width:1050px;margin:38px auto;padding:0 20px}header{margin-bottom:26px}h1{font-size:28px;margin-bottom:8px}h2{font-size:19px;margin:0 0 12px}p{color:#53676b;line-height:1.6}.card{background:white;border:1px solid #dbe5e5;border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #173c4210}.form{display:flex;gap:10px;flex-wrap:wrap}input{padding:14px;border:1px solid #b7c9c9;border-radius:8px;font-size:16px;font-family:inherit}#url{flex:1 1 360px;min-width:0}#gstatus.err{color:#a32c2c}.dates{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.dates input{padding:9px 10px;font-size:15px}button{background:#087c70;border:0;color:white;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:16px}button:disabled{opacity:.55;cursor:wait}table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid #e5eded;text-align:left;font-size:15px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{background:#f2f7f6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid .card{margin:0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#f2f7f6;border-radius:10px;padding:14px}.kpi b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}.kpi span{color:#53676b;font-size:14px}.notice{background:#fff7e7;padding:12px;border-radius:8px;color:#6e4d12}#status{white-space:pre-wrap;margin-top:12px}#status.err{color:#a1260d}small{color:#64777a}.scroll{max-height:420px;overflow:auto}.st{font-size:13px;color:#53676b}.map-wrap{position:relative;overflow-x:auto}#map{width:100%;min-width:720px;height:auto;display:block;background:#fbfdfd;border:1px solid #e5eded;border-radius:10px;touch-action:none}#map .edge{stroke:#9fb1b1;stroke-linecap:round}#map .node circle.dot{stroke:#fff;stroke-width:2}#map .node text{font-size:12px;fill:#172e32;paint-order:stroke;stroke:#fbfdfd;stroke-width:3px;stroke-linejoin:round;pointer-events:none}#map .node .hit{fill:transparent;cursor:pointer}#map.focus .edge{opacity:.08}#map.focus .node{opacity:.18}#map.focus .edge.on,#map.focus .node.on{opacity:1}.legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 12px;font-size:14px;color:#53676b}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.tip{position:absolute;width:max-content;pointer-events:none;background:#fff;border:1px solid #dbe5e5;border-radius:10px;padding:10px 12px;box-shadow:0 4px 16px #173c4222;font-size:13px;line-height:1.5;max-width:280px;color:#172e32}.tip b{font-size:15px}.tip span{color:#53676b}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
-.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.file input[type=file]{flex:1 1 320px;padding:10px;background:#fbfdfd}#picked{font-size:13px;color:#53676b;word-break:break-all}a.btn{display:inline-block;background:#087c70;color:#fff;border-radius:8px;padding:12px 22px;font-weight:700;text-decoration:none;font-size:16px}a.btn[hidden]{display:none}ol.how{margin:6px 0 0;padding-left:20px;color:#53676b;line-height:1.7;font-size:14px}</style></head><body><main><header><h1>Instagram 해시태그 키워드 지도</h1><p>내 Instagram 내보내기 파일을 올리면 내가 쓴 해시태그를 주제별로 분류하고, 함께 쓴 태그를 지도로 그리고, 캡션 문체가 AI 글과 얼마나 닮았는지 잽니다. 파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다.</p></header>
-<section class="card"><form id="form"><label for="files"><strong>내보내기 파일</strong></label>
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.file input[type=file]{flex:1 1 320px;padding:10px;background:#fbfdfd}#picked{font-size:13px;color:#53676b;word-break:break-all}a.btn{display:inline-block;background:#087c70;color:#fff;border-radius:8px;padding:12px 22px;font-weight:700;text-decoration:none;font-size:16px}a.btn[hidden]{display:none}ol.how{margin:6px 0 0;padding-left:20px;color:#53676b;line-height:1.7;font-size:14px}</style></head><body><main><header><h1>Instagram 해시태그 키워드 지도</h1><p>계정 이름으로 찾은 Google 검색 결과나 내 Instagram 내보내기 파일에서 해시태그를 모아 주제별로 분류하고 지도로 그립니다. 넣은 내용은 이 브라우저 안에서만 처리됩니다.</p></header>
+<section class="card"><form id="gform"><label for="acct"><strong>계정 이름으로 찾기</strong></label>
+<div class="file" style="margin-top:12px"><input id="acct" type="text" placeholder="@내계정" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 240px;min-width:0"><a class="btn" id="gopen" target="_blank" rel="noopener noreferrer" href="https://www.google.com/">Google에서 검색</a></div>
+<ol class="how" style="margin:12px 0"><li>내 계정 이름을 넣고 <b>Google에서 검색</b> 누르기</li><li>새 창의 검색 결과를 모두 선택해 복사. PC는 Ctrl+A, Ctrl+C</li><li>아래 칸에 붙여 넣기. 다음 쪽 결과도 이어 붙일 수 있음</li></ol>
+<textarea id="gtext" rows="6" aria-label="복사한 검색 결과" placeholder="복사한 검색 결과 붙여 넣기" style="width:100%;padding:12px;border:1px solid #b7c9c9;border-radius:8px;font:14px/1.5 inherit;resize:vertical"></textarea>
+<div style="margin-top:10px"><button id="ggo">태그 분석</button></div></form><div id="gstatus" role="status" aria-live="polite" style="margin-top:10px"></div>
+<p class="notice">본인 계정만 넣으세요. Google에 나온 글만 모으므로 전체 게시물이 아니며, 다른 사람이 내 계정을 언급한 글과 댓글도 섞입니다. 그래서 AI 글쓰기 신호는 재지 않습니다.</p></section>
+<section class="card"><form id="form"><label for="files"><strong>내보내기 파일로 자세히 분석</strong></label><p style="margin:6px 0 0">내가 쓴 글 전체를 분석하고 AI 글쓰기 신호까지 잽니다.</p>
 <div class="file" style="margin-top:12px"><input id="files" type="file" accept=".zip,.json,.csv" multiple><button id="go">분석 실행</button></div><div id="picked"></div>
 <div class="dates"><label for="start">기간</label><input id="start" type="date"> ~ <input id="end" type="date" aria-label="종료일"><small>비우면 전체 기간</small></div></form>
 <details style="margin-top:14px"><summary><small>내보내기 파일 받는 법</small></summary><ol class="how"><li>Instagram 앱에서 설정 &gt; 계정 센터 &gt; 내 정보 및 권한 &gt; 내 정보 다운로드 &gt; 기기에 다운로드</li><li><b>내 Instagram 활동</b>에서 <b>모두 선택</b>. 항목별 기록을 모두 세고, 미디어·댓글·Threads로 해시태그를 분석</li><li>날짜 범위는 전체 기간, 형식은 JSON, 미디어 화질은 낮음으로 요청. 2022년 11월 이전 글이 있어야 AI 글쓰기 신호를 비교할 수 있음</li><li>준비 알림이 오면 받은 zip 파일을 압축을 풀지 않고 그대로 위에 올리기</li></ol></details>
 <div id="status" role="status" aria-live="polite"></div></section>
 <div id="results" hidden>
 <section class="card"><h2>해시태그 키워드 지도</h2><p id="map-note"></p><div class="legend" id="legend"></div><div class="map-wrap"><svg id="map" role="img" aria-label="해시태그 키워드 지도"></svg><div class="tip" id="tip" hidden></div></div><p><small>원 크기는 그 태그가 쓰인 게시물 수, 선은 같은 게시물에 함께 쓰인 관계와 횟수입니다. 원에 마우스를 올리면 연결된 태그만 강조합니다. 숫자는 아래 해시태그 표에 있습니다.</small></p></section>
-<section class="card" id="sig-card"><h2>AI 글쓰기 신호</h2><p style="font-size:24px;font-weight:700;color:#172e32;margin:0 0 6px" id="sig-verdict"></p><p id="sig-why"></p><p id="sig-sub"></p><table><thead><tr><th>연도</th><th class="n">채점 글</th><th class="n">중앙값</th><th class="n">상위 5% 초과</th></tr></thead><tbody id="sig-years"></tbody></table><p id="ai"></p><p class="notice">캡션의 문장 구조, 쉼표, 조사와 어미 쓰임이 AI가 쓴 글과 얼마나 닮았는지 잽니다. AI가 썼다는 증명이나 의존도 점수가 아닙니다. 설명하는 글은 사람이 써도 값이 높게 나오므로, 숫자 하나보다 같은 사람의 이전 글과의 차이를 보세요. 세월이 지나며 문체가 바뀌거나 홍보 글이 늘어도 값이 오를 수 있고, 짧고 편한 말투의 AI 글이나 AI가 다듬기만 한 글은 절반 넘게 놓칠 수 있습니다. 뚜렷한 상승 없음은 AI를 쓰지 않았다는 뜻이 아닙니다.</p></section><section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span>분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
+<section class="card" id="sig-card"><h2>AI 글쓰기 신호</h2><p style="font-size:24px;font-weight:700;color:#172e32;margin:0 0 6px" id="sig-verdict"></p><p id="sig-why"></p><p id="sig-sub"></p><table><thead><tr><th>연도</th><th class="n">채점 글</th><th class="n">중앙값</th><th class="n">상위 5% 초과</th></tr></thead><tbody id="sig-years"></tbody></table><p id="ai"></p><p class="notice">캡션의 문장 구조, 쉼표, 조사와 어미 쓰임이 AI가 쓴 글과 얼마나 닮았는지 잽니다. AI가 썼다는 증명이나 의존도 점수가 아닙니다. 설명하는 글은 사람이 써도 값이 높게 나오므로, 숫자 하나보다 같은 사람의 이전 글과의 차이를 보세요. 세월이 지나며 문체가 바뀌거나 홍보 글이 늘어도 값이 오를 수 있고, 짧고 편한 말투의 AI 글이나 AI가 다듬기만 한 글은 절반 넘게 놓칠 수 있습니다. 뚜렷한 상승 없음은 AI를 쓰지 않았다는 뜻이 아닙니다.</p></section><section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span id="k-label">분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
 <section class="card" id="inv-card"><h2>내보내기 항목별 기록</h2><p>내 Instagram 활동 목록의 항목마다 파일 수, 기록 수, 기간을 셉니다. 미디어·댓글·Threads는 해시태그 분석에 쓰고, 나머지 항목은 건수와 기간만 셉니다. 메시지와 결제 등은 내용을 표시하지 않습니다.</p><div class="scroll"><table><thead><tr><th>항목</th><th class="n">파일</th><th class="n">기록</th><th>기간</th><th>사용</th></tr></thead><tbody id="inv"></tbody></table></div></section><section><article class="card"><h2>주제별 게시물</h2><table><thead><tr><th>주제</th><th class="n">게시물</th></tr></thead><tbody id="topics"></tbody></table></article>
 </section>
 <section class="card"><h2>해시태그 분석</h2><div class="scroll"><table><thead><tr><th>태그</th><th class="n">포함 게시물</th><th>주제</th><th>분류 상태</th></tr></thead><tbody id="tags"></tbody></table></div></section>
@@ -617,7 +623,7 @@ function payload() {
   const d = LAST.data, inv = LAST.inv, withTags = $('send-tags').checked;
   const o = { tool: 'sns-hashtag-map', response_code: $('c-code').value.trim(), analyzed_at: new Date().toISOString().slice(0, 10), period: LAST.period,
     analyzed_items: d.analyzed_items, items_with_tags: d.items_with_tags, unique_tags: d.unique_tags, coverage: d.coverage,
-    topics: Object.fromEntries(d.topics.map(t => [t.topic, t.items])), dependence_related_expressions: sigOut(d.writing_signal),
+    topics: Object.fromEntries(d.topics.map(t => [t.topic, t.items])), dependence_related_expressions: d.from_search ? { '방식': 'Google 검색 결과, 문체 채점 안 함' } : sigOut(d.writing_signal),
     ai_tag_items: d.ai_tag_items, ai_text_mention_items: d.ai_text_mention_items, items_by_month: d.items_by_month,
     export_items: inv ? Object.fromEntries([...inv].filter(([, v]) => v.files).map(([k, v]) => [k, v.records])) : {} };
   if (withTags) o.hashtags = Object.fromEntries(d.hashtags.slice(0, 30).map(h => [h.tag, h.items]));
@@ -680,13 +686,79 @@ $('send-file').addEventListener('click', () => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   $('send-note').textContent = '결과 파일 저장을 요청했습니다. 저장되지 않으면 미리보기 내용을 복사해 쓰세요.';
 });
+
+/* ---------- Google 검색 결과 붙여넣기: 사람이 복사한 글에서 결과별로 나눔. Google에 자동으로 접속하지 않음 ---------- */
+const G_URL = /(https?:\/\/|www\.)\S+|^\S+\.(com|net|kr|org|io|co|me|tv|be)\b.*›|^\S.{0,40}›/i, G_END = /^(관련 검색어|다른 사람들이 찾은 검색어|사람들이 함께 검색한 항목|People also search for|Related searches|검색결과 더보기|More results)/i;
+const G_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function gAccount(v) {
+  let a = String(v || '').trim(); const u = a.match(/instagram\.com\/([^/?#\s]+)/i); if (u) a = u[1];
+  a = a.replace(/^@/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(a) ? a : '';
+}
+function gDate(t) {
+  let m = t.match(/(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/), y, mo, d;
+  if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
+  else if ((m = t.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}), (20\d{2})/i))) [y, mo, d] = [+m[3], G_MON[m[1].toLowerCase()], +m[2]];
+  else return '';
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+}
+function gParse(text, acct) {
+  const L = text.normalize('NFC').replace(/\r/g, '').replace(/[\u200b\ufeff]/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  const at = L.map((x, i) => G_URL.test(x) && !/^#/.test(x) ? i : -1).filter(i => i >= 0), blocks = [];
+  if (!at.length) blocks.push(...text.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean));
+  else {  // 결과 하나 = 제목, 사이트 이름, 주소, 설명 순서. 주소 줄에서 두 줄 앞을 시작으로 봄
+    const st = []; for (const i of at) { const b = Math.max(st.length ? st[st.length - 1].u + 1 : 0, i - 2); if (st.length && i - st[st.length - 1].u < 2) continue; st.push({ b, u: i }); }
+    st.forEach((x, k) => { let seg = L.slice(x.b, k + 1 < st.length ? st[k + 1].b : L.length); const e = seg.findIndex(y => G_END.test(y)); if (e >= 0) seg = seg.slice(0, e); if (seg.length) blocks.push(seg.join('\n')); });
+  }
+  const re = new RegExp('(^|[^a-z0-9._])' + acct.replace(/\./g, '\\.') + '(?![a-z0-9_]|\\.[a-z0-9])', 'i'), seen = new Set(), items = []; let other = 0, dup = 0, unseen = 0;
+  // 주소가 instagram.com › reel 처럼 나와 계정 이름이 안 보이는 게시물 결과. 다른 계정 이름이 보이면 제외
+  const igPost = b => /instagram\.com\s*(›|\/)\s*(p|reel|reels|tv)\b/i.test(b) && !/(^|[^a-z0-9._])@[a-z0-9._]{2,}/i.test(b);
+  for (const b of blocks) {
+    const hit = re.test(b); if (!hit && !igPost(b)) { other++; continue; }
+    const k = b.replace(/\s+/g, ' '); if (seen.has(k)) { dup++; continue; } seen.add(k); if (!hit) unseen++;
+    items.push({ type: '게시물', date: gDate(b), text: b });
+  }
+  return { items, blocks: blocks.length, other, dup, unseen };
+}
+function showResults(data) {
+    refreshSend();
+    $('send-mail').hidden = !RECEIVER; $('send-post').hidden = !ENDPOINT; $('send-post').disabled = false; $('send-form').hidden = !!ENDPOINT || !FORM_URL; $('send-note').textContent = '';
+['tags','topics','months'].forEach(id=>$(id).replaceChildren());
+$('scope').textContent=data.collection_scope||'';$('k-items').textContent=data.analyzed_items;$('k-tagged').textContent=data.items_with_tags;$('k-tags').textContent=data.unique_tags;$('k-cov').textContent=(data.coverage||'').replace('태그 분류율 ','');
+for(const x of data.topics||[])addRow('topics',[x.topic,x.items],[1]);if(!(data.topics||[]).length)empty('topics',2,'분류된 주제 없음');
+$('sig-card').hidden = !!data.from_search; if (data.from_search) $('inv-card').hidden = true; else renderSignal(data.writing_signal);
+$('k-label').textContent = data.from_search ? '분석한 검색 결과' : '분석 게시물';
+$('ai').textContent='AI 태그 게시물 '+(data.ai_tag_items||0)+'건, 본문 AI 언급 게시물 '+(data.ai_text_mention_items||0)+'건';
+for(const x of data.hashtags||[])addRow('tags',[x.tag,x.items,x.topic?(x.topic+(x.subtopic?' · '+x.subtopic:'')):'',x.status],[1]);if(!(data.hashtags||[]).length)empty('tags',4,'해시태그 없음');
+for(const [m,v] of Object.entries(data.items_by_month||{}))addRow('months',[m,v],[1]);if(!Object.keys(data.items_by_month||{}).length)empty('months',2,'날짜 확인된 게시물 없음');
+drawMap(data.tag_network);
+    $('results').hidden = false;
+}
 DICT = loadDict($('dict-default').textContent.trim());
+const gLink = () => { const a = gAccount($('acct').value); $('gopen').href = a ? 'https://www.google.com/search?q=' + encodeURIComponent('"@' + a + '"') : 'https://www.google.com/'; return a; };
+$('acct').addEventListener('input', gLink);
+$('gopen').addEventListener('click', ev => { if (!gLink()) { ev.preventDefault(); $('gstatus').className = 'err'; $('gstatus').textContent = '계정 이름을 확인하세요. 영문, 숫자, 점, 밑줄만 쓸 수 있습니다.'; } else $('gstatus').textContent = ''; });
+$('gform').addEventListener('submit', ev => { ev.preventDefault();
+  const a = gLink(), fail = m => { $('results').hidden = true; $('gstatus').className = 'err'; $('gstatus').textContent = m; };
+  if (!a) return fail('계정 이름을 확인하세요. 영문, 숫자, 점, 밑줄만 쓸 수 있습니다.');
+  if (!$('gtext').value.trim()) return fail('복사한 검색 결과를 붙여 넣으세요.');
+  try {
+    const g = gParse($('gtext').value, a);
+    if (!g.items.length) return fail(`붙여 넣은 글에서 @${a} 관련 결과를 찾지 못했습니다.`);
+    rawFiles = [{ name: 'google.json', text: JSON.stringify(g.items) }];
+    const res = analyze({ start: '', end: '' }), data = toData(res, { files: res.summary.files }, '', '');
+    data.collection_scope = `Google 검색 결과 ${g.blocks}개 가운데 ${g.items.length}개를 분석` + (g.unseen ? `, 이 중 ${g.unseen}개는 계정 이름이 보이지 않는 Instagram 게시물` : '') + (g.other ? `, @${a}와 관련을 확인하지 못한 ${g.other}개 제외` : '') + (g.dup ? `, 중복 ${g.dup}개 제외` : '') + '. 게시물과 댓글은 구분하지 않음';
+    data.from_search = true; $('status').textContent = '';
+    LAST = { data, inv: null, period: 'Google 검색 결과' }; showResults(data);
+    $('gstatus').className = ''; $('gstatus').textContent = data.unique_tags ? `분석 완료. 결과 ${g.items.length}개에서 해시태그 ${data.unique_tags}개를 찾았습니다.` : `결과 ${g.items.length}개를 읽었지만 해시태그가 없습니다.`;
+    $('results').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) { fail('분석 불가: ' + err.message); }
+});
 $('files').addEventListener('change', () => { const f = [...$('files').files]; $('picked').textContent = f.length ? f.map(x => x.name).join(', ') : ''; });
 $('form').addEventListener('submit', async ev => { ev.preventDefault();
   const files = [...$('files').files], s = $('start').value, e = $('end').value;
   if (!files.length) { $('status').className = 'err'; $('status').textContent = '파일을 고르세요.'; return; }
   if (s && e && s > e) { $('status').className = 'err'; $('status').textContent = '시작일이 종료일보다 늦습니다.'; return; }
-  $('results').hidden = true; $('go').disabled = true; $('status').className = ''; $('status').textContent = '파일을 읽는 중입니다. 파일은 이 브라우저 안에서만 처리됩니다.';
+  $('results').hidden = true; $('gstatus').textContent = ''; $('go').disabled = true; $('status').className = ''; $('status').textContent = '파일을 읽는 중입니다. 파일은 이 브라우저 안에서만 처리됩니다.';
   try {
     rawFiles = []; const all = [];
     for (const f of files) {
@@ -700,17 +772,7 @@ $('form').addEventListener('submit', async ev => { ev.preventDefault();
     if (!res.summary.items_analyzed) throw Error(`읽은 레코드 ${res.summary.records_read}건 가운데 분석할 게시물이 없습니다.`);
     const data = toData(res, diag, s, e);
     renderInventory(inv); $('inv-card').hidden = !all.length;
-    LAST = { data, inv: all.length ? inv : null, period: (s || e) ? `${s || '처음'} ~ ${e || '끝'}` : '전체' }; refreshSend();
-    $('send-mail').hidden = !RECEIVER; $('send-post').hidden = !ENDPOINT; $('send-post').disabled = false; $('send-form').hidden = !!ENDPOINT || !FORM_URL; $('send-note').textContent = '';
-['tags','topics','months'].forEach(id=>$(id).replaceChildren());
-$('scope').textContent=data.collection_scope||'';$('k-items').textContent=data.analyzed_items;$('k-tagged').textContent=data.items_with_tags;$('k-tags').textContent=data.unique_tags;$('k-cov').textContent=(data.coverage||'').replace('태그 분류율 ','');
-for(const x of data.topics||[])addRow('topics',[x.topic,x.items],[1]);if(!(data.topics||[]).length)empty('topics',2,'분류된 주제 없음');
-renderSignal(data.writing_signal);
-$('ai').textContent='AI 태그 게시물 '+(data.ai_tag_items||0)+'건, 본문 AI 언급 게시물 '+(data.ai_text_mention_items||0)+'건';
-for(const x of data.hashtags||[])addRow('tags',[x.tag,x.items,x.topic?(x.topic+(x.subtopic?' · '+x.subtopic:'')):'',x.status],[1]);if(!(data.hashtags||[]).length)empty('tags',4,'해시태그 없음');
-for(const [m,v] of Object.entries(data.items_by_month||{}))addRow('months',[m,v],[1]);if(!Object.keys(data.items_by_month||{}).length)empty('months',2,'날짜 확인된 게시물 없음');
-drawMap(data.tag_network);
-    $('results').hidden = false;
+    LAST = { data, inv: all.length ? inv : null, period: (s || e) ? `${s || '처음'} ~ ${e || '끝'}` : '전체' }; showResults(data);
     $('status').textContent = `분석 완료. JSON ${all.length || rawFiles.length}개 확인, 해시태그 분석에 ${rawFiles.length}개 사용`;
   } catch (err) { $('status').className = 'err'; $('status').textContent = '분석 불가: ' + err.message; }
   finally { $('go').disabled = false; }
