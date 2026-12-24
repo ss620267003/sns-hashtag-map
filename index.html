@@ -7,7 +7,7 @@
 <section class="card"><form id="form"><label for="files"><strong>내보내기 파일</strong></label>
 <div class="file" style="margin-top:12px"><input id="files" type="file" accept=".zip,.json,.csv" multiple><button id="go">분석 실행</button></div><div id="picked"></div>
 <div class="dates"><label for="start">기간</label><input id="start" type="date"> ~ <input id="end" type="date" aria-label="종료일"><small>비우면 전체 기간</small></div></form>
-<details style="margin-top:14px"><summary><small>내보내기 파일 받는 법</small></summary><ol class="how"><li>Instagram 앱에서 설정 &gt; 계정 센터 &gt; 내 정보 및 권한 &gt; 내 정보 다운로드</li><li>기기에 다운로드 &gt; 일부 정보에서 게시물과 댓글 선택</li><li>형식은 JSON, 미디어 화질은 낮음으로 요청</li><li>준비 알림이 오면 받은 zip 파일을 그대로 위에 올리기</li></ol></details>
+<details style="margin-top:14px"><summary><small>내보내기 파일 받는 법</small></summary><ol class="how"><li>Instagram 앱에서 설정 &gt; 계정 센터 &gt; 내 정보 및 권한 &gt; 내 정보 다운로드 &gt; 기기에 다운로드</li><li>일부 정보 선택의 <b>내 Instagram 활동</b>에서 <b>미디어</b>와 <b>댓글</b> 체크. 게시물·릴스·스토리는 미디어 안에 있음</li><li>형식은 JSON, 미디어 화질은 낮음으로 요청</li><li>준비 알림이 오면 받은 zip 파일을 압축을 풀지 않고 그대로 위에 올리기</li></ol></details>
 <div id="status" role="status" aria-live="polite"></div></section>
 <div id="results" hidden>
 <section class="card"><h2>해시태그 키워드 지도</h2><p id="map-note"></p><div class="legend" id="legend"></div><div class="map-wrap"><svg id="map" role="img" aria-label="해시태그 키워드 지도"></svg><div class="tip" id="tip" hidden></div></div><p><small>원 크기는 그 태그가 쓰인 게시물 수, 선은 같은 게시물에 함께 쓰인 관계와 횟수입니다. 원에 마우스를 올리면 연결된 태그만 강조합니다. 숫자는 아래 해시태그 표에 있습니다.</small></p></section>
@@ -398,7 +398,7 @@ const DEP = [['의존 자기보고', new RegExp(AIW + '[\\s\\S]{0,15}(없이는|
 function depFlags(text) { const body = String(text || '').replace(TAG_RE, ' '); if (!AI_ANY.test(body)) return []; return DEP.filter(([, rx]) => rx.test(body)).map(([k]) => k); }
 
 /* ---------- zip 읽기: 필요한 JSON 항목만 꺼내고 사진·영상은 읽지 않음 ---------- */
-const WANT = /(post|reel|comment)/i, SKIP = /(liked|like|saved|viewed|seen|suggest|recommend|ads|hide|hidden|blocked|muted)/i;
+const WANT = /(post|reel|stor|comment)/i, SKIP = /(liked|like|saved|viewed|seen|suggest|recommend|ads|hide|hidden|blocked|muted|reaction|interaction|emoji|poll|quiz)/i;
 async function buf(file, a, b) { return new DataView(await file.slice(a, b).arrayBuffer()); }
 async function readZip(file) {
   const size = file.size, tailLen = Math.min(size, 66000), tail = await buf(file, size - tailLen, size);
@@ -524,7 +524,7 @@ $('form').addEventListener('submit', async ev => { ev.preventDefault();
       else if (/\.(json|csv)$/i.test(f.name)) rawFiles.push({ name: f.name, text: await f.text() });
       else skipped.push(f.name);
     }
-    if (!rawFiles.length) throw Error('게시물·릴스·댓글 JSON을 찾지 못했습니다. Instagram 내보내기를 JSON 형식으로 받았는지 확인하세요.');
+    if (!rawFiles.length) throw Error('게시물·릴스·스토리·댓글 JSON을 찾지 못했습니다. 내 Instagram 활동의 미디어와 댓글을 JSON 형식으로 요청했는지 확인하세요.');
     const res = analyze({ start: s, end: e }), diag = { files: res.summary.files };
     if (!res.summary.items_analyzed) throw Error(`읽은 레코드 ${res.summary.records_read}건 가운데 분석할 게시물이 없습니다.`);
     const data = toData(res, diag, s, e);
@@ -537,7 +537,7 @@ for(const x of data.hashtags||[])addRow('tags',[x.tag,x.items,x.topic?(x.topic+(
 for(const [m,v] of Object.entries(data.items_by_month||{}))addRow('months',[m,v],[1]);if(!Object.keys(data.items_by_month||{}).length)empty('months',2,'날짜 확인된 게시물 없음');
 drawMap(data.tag_network);
     $('results').hidden = false;
-    $('status').textContent = `분석 완료. 읽은 파일: ${rawFiles.map(f => f.name).join(', ')}` + (skipped.length ? `\n읽지 않은 파일 ${skipped.length}개: 좋아요·저장·광고 등 본인 게시물이 아닌 기록` : '');
+    $('status').textContent = `분석 완료. 읽은 파일: ${rawFiles.map(f => f.name).join(', ')}` + (skipped.length ? `\n읽지 않은 파일 ${skipped.length}개: 좋아요·저장됨·스토리 반응처럼 해시태그 분석에 쓰지 않는 항목` : '');
   } catch (err) { $('status').className = 'err'; $('status').textContent = '분석 불가: ' + err.message; }
   finally { $('go').disabled = false; }
 });
