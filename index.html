@@ -555,7 +555,7 @@ function empty(id,cols,text){const tr=document.createElement('tr'),td=document.c
 
 /* ---------- 결과 보내기: 집계만, 테스터가 직접 전송 ---------- */
 const RECEIVER = '';  // 결과를 받을 메일 주소
-const ENDPOINT = '';  // 결과 수신 웹 앱 주소, …/exec
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzxbZFOR3NyjMWh6lPQ3Ejr_QvIsIIgbK5bvTAa24z-BbjD-9L_BQvfkhBXH11oZDfE/exec';  // 결과 수신 웹 앱 주소, …/exec
 const FORM_URL = 'https://forms.gle/u1CzDeiLz7g2U3sZ6';  // 결과를 받을 Google 설문지
 let LAST = null;
 function payload() {
