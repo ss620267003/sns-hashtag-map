@@ -4,7 +4,7 @@
 
 ## 테스트 방법
 
-1. [Releases](https://github.com/ss620267003/sns-hashtag-map/releases)에서 `sns-hashtag-map-url-v1.zip` 내려받기 후 압축 풀기
+1. 이 페이지 위쪽 초록색 **Code** 버튼 > **Download ZIP**으로 내려받아 압축을 풀고 `app` 폴더 열기
 2. Python 3.9 이상 설치: https://www.python.org/downloads/ (Windows는 "Add python.exe to PATH" 체크)
 3. Windows는 `run_windows.bat`, Mac은 `run_mac.command` 더블클릭
 4. 열린 화면에 `https://instagram.com/계정명` 입력
