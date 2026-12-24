@@ -11,7 +11,7 @@
 <div id="status" role="status" aria-live="polite"></div></section>
 <div id="results" hidden>
 <section class="card"><h2>해시태그 키워드 지도</h2><p id="map-note"></p><div class="legend" id="legend"></div><div class="map-wrap"><svg id="map" role="img" aria-label="해시태그 키워드 지도"></svg><div class="tip" id="tip" hidden></div></div><p><small>원 크기는 그 태그가 쓰인 게시물 수, 선은 같은 게시물에 함께 쓰인 관계와 횟수입니다. 원에 마우스를 올리면 연결된 태그만 강조합니다. 숫자는 아래 해시태그 표에 있습니다.</small></p></section>
-<section class="card" id="sig-card"><h2>AI 글쓰기 신호</h2><p style="font-size:24px;font-weight:700;color:#172e32;margin:0 0 6px" id="sig-verdict"></p><p id="sig-why"></p><p id="sig-sub"></p><table><thead><tr><th>연도</th><th class="n">채점 글</th><th class="n">중앙값</th><th class="n">상위 5% 초과</th></tr></thead><tbody id="sig-years"></tbody></table><p id="ai"></p><p class="notice">캡션의 문장 구조, 쉼표, 조사와 어미 쓰임이 AI가 쓴 글과 얼마나 닮았는지 잽니다. AI가 썼다는 증명이나 의존도 점수가 아닙니다. 설명하는 글은 사람이 써도 값이 높게 나오므로, 숫자 하나보다 같은 사람의 이전 글과의 차이를 보세요. 세월이 지나며 문체가 바뀌거나 홍보 글이 늘어도 값이 오를 수 있고, AI가 조금만 고친 글은 대부분 잡지 못합니다.</p></section><section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span>분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
+<section class="card" id="sig-card"><h2>AI 글쓰기 신호</h2><p style="font-size:24px;font-weight:700;color:#172e32;margin:0 0 6px" id="sig-verdict"></p><p id="sig-why"></p><p id="sig-sub"></p><table><thead><tr><th>연도</th><th class="n">채점 글</th><th class="n">중앙값</th><th class="n">상위 5% 초과</th></tr></thead><tbody id="sig-years"></tbody></table><p id="ai"></p><p class="notice">캡션의 문장 구조, 쉼표, 조사와 어미 쓰임이 AI가 쓴 글과 얼마나 닮았는지 잽니다. AI가 썼다는 증명이나 의존도 점수가 아닙니다. 설명하는 글은 사람이 써도 값이 높게 나오므로, 숫자 하나보다 같은 사람의 이전 글과의 차이를 보세요. 세월이 지나며 문체가 바뀌거나 홍보 글이 늘어도 값이 오를 수 있고, 짧고 편한 말투의 AI 글이나 AI가 다듬기만 한 글은 절반 넘게 놓칠 수 있습니다. 뚜렷한 상승 없음은 AI를 쓰지 않았다는 뜻이 아닙니다.</p></section><section class="card"><h2>수집 범위</h2><p id="scope"></p><div class="kpis"><div class="kpi"><span>분석 게시물</span><b id="k-items"></b></div><div class="kpi"><span>태그 포함 게시물</span><b id="k-tagged"></b></div><div class="kpi"><span>고유 태그</span><b id="k-tags"></b></div><div class="kpi"><span>태그 분류율</span><b id="k-cov"></b></div></div></section>
 <section class="card" id="inv-card"><h2>내보내기 항목별 기록</h2><p>내 Instagram 활동 목록의 항목마다 파일 수, 기록 수, 기간을 셉니다. 미디어·댓글·Threads는 해시태그 분석에 쓰고, 나머지 항목은 건수와 기간만 셉니다. 메시지와 결제 등은 내용을 표시하지 않습니다.</p><div class="scroll"><table><thead><tr><th>항목</th><th class="n">파일</th><th class="n">기록</th><th>기간</th><th>사용</th></tr></thead><tbody id="inv"></tbody></table></div></section><section><article class="card"><h2>주제별 게시물</h2><table><thead><tr><th>주제</th><th class="n">게시물</th></tr></thead><tbody id="topics"></tbody></table></article>
 </section>
 <section class="card"><h2>해시태그 분석</h2><div class="scroll"><table><thead><tr><th>태그</th><th class="n">포함 게시물</th><th>주제</th><th>분류 상태</th></tr></thead><tbody id="tags"></tbody></table></div></section>
@@ -389,7 +389,7 @@ function analyze(opt) {
 
 
 /* ---------- AI 글쓰기 신호: 캡션 문체를 사람 글·AI 글로 학습한 트리 모델로 채점. features_lite.py와 같은 계산 ---------- */
-const SIG = JSON.parse($('sig-model').textContent), CUT = '2022-12-01';
+const SIG = JSON.parse($('sig-model').textContent), CUT = '2022-12-01', WIN = 0.7;  // WIN: AI가 없던 2012~2015년 글의 오판정률이 1% 이하가 되도록 정한 값
 const S_URL = /https?:\/\/[^ \n]+|www\.[^ \n]+/g, S_TAG = /[#＃@＠][^ \n#＃@＠]+/g, S_EMO = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u200B\uFEFF]/gu, S_NW = /[^0-9A-Za-z가-힣]+/g;
 const S_PH = /통해|위해|위한|이러한|이를|이는 |다양한|더불어|나아가|뿐만 아니라|측면|바탕으로|기반으로|긍정적|지속적|효과적|적극적/g,
   S_MO = /수 ?있|해야 ?[한할합]|필요[하합한]|필요성|필요가|중요[하합한]|중요성|기여/g,
@@ -428,26 +428,26 @@ function sScore(text) {  // 캡션 하나: 판정할 수 없으면 null
   if (!r.length) return null; const w = sum(r.map(x => x[2]));
   return { pct: sum(r.map(x => x[0] * x[2])) / w, over: sum(r.map(x => x[1] * x[2])) / w > 0 };
 }
-function rankZ(before, after) {  // 이후 글의 점수가 더 큰지 보는 순위합 검정의 z
+function rankZ(before, after) {  // 순위합 검정의 z와, 이후 글의 점수가 이전 글보다 높을 확률
   const all = [...before.map(v => [v, 0]), ...after.map(v => [v, 1])].sort((a, b) => a[0] - b[0]), N = all.length, n0 = before.length, n1 = after.length; let R = 0, tie = 0;
   for (let i = 0; i < N;) { let j = i; while (j < N && all[j][0] === all[i][0]) j++; const k = j - i, rk = (i + j + 1) / 2; for (let q = i; q < j; q++) if (all[q][1]) R += rk; tie += k ** 3 - k; i = j; }
-  const sd = Math.sqrt(n0 * n1 / 12 * (N + 1 - tie / (N * (N - 1)))); return sd ? (R - n1 * (n1 + 1) / 2 - n0 * n1 / 2 - 0.5) / sd : 0;
+  const sd = Math.sqrt(n0 * n1 / 12 * (N + 1 - tie / (N * (N - 1)))); const U = R - n1 * (n1 + 1) / 2; return { z: sd ? (U - n0 * n1 / 2 - 0.5) / sd : 0, win: U / (n0 * n1) };
 }
 const med = a => { const b = [...a].sort((x, y) => x - y), h = b.length >> 1; return !b.length ? null : b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
 function writingSignal(items) {
   const seen = new Set(), g = [], years = new Map(); let posts = 0;
   for (const it of items) { if (it.type !== '게시물') continue; const k = sClean(String(it.text || '')); if (!k || seen.has(k)) continue; seen.add(k); posts++;
     const r = sScore(String(it.text)); if (!r) continue; r.date = it.date || ''; g.push(r); const y = r.date.slice(0, 4) || '날짜 미상'; if (!years.has(y)) years.set(y, []); years.get(y).push(r); }
-  const bf = g.filter(x => x.date && x.date < CUT).map(x => x.pct), af = g.filter(x => x.date >= CUT).map(x => x.pct), can = bf.length >= SIG.min_items && af.length >= SIG.min_items, z = can ? rankZ(bf, af) : null;
-  const verdict = !can ? '비교 보류' : z > 2.3263 ? '이전보다 뚜렷이 높아짐' : '뚜렷한 상승 없음';
+  const bf = g.filter(x => x.date && x.date < CUT).map(x => x.pct), af = g.filter(x => x.date >= CUT).map(x => x.pct), can = bf.length >= SIG.min_items && af.length >= SIG.min_items, t = can ? rankZ(bf, af) : null;
+  const verdict = !can ? '비교 보류' : t.z > 2.3263 && t.win >= WIN ? '이전보다 뚜렷이 높아짐' : '뚜렷한 상승 없음';
   const p = x => x === null ? null : Math.round(x * 100);
-  return { verdict, z, posts, judged: g.length, before_n: bf.length, after_n: af.length, before: p(med(bf)), after: p(med(af)), over: g.filter(x => x.over).length,
+  return { verdict, win: t ? Math.round(t.win * 100) : null, posts, judged: g.length, before_n: bf.length, after_n: af.length, before: p(med(bf)), after: p(med(af)), over: g.filter(x => x.over).length,
     years: [...years].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([y, v]) => [y, v.length, p(med(v.map(x => x.pct))), v.filter(x => x.over).length]) };
 }
 function renderSignal(w) {
   $('sig-verdict').textContent = w.verdict;
   $('sig-why').textContent = w.verdict === '비교 보류' ? `ChatGPT 공개 전 글 ${w.before_n}건, 공개 후 글 ${w.after_n}건. 50자 이상 캡션이 양쪽에 ${SIG.min_items}건씩 있어야 비교할 수 있습니다.`
-    : `ChatGPT 공개 전 글 ${w.before_n}건의 중앙값은 ${w.before}, 공개 후 글 ${w.after_n}건의 중앙값은 ${w.after}입니다. 100에 가까울수록 AI 글 문체에 가깝습니다.`;
+    : `ChatGPT 공개 전 글 ${w.before_n}건의 중앙값은 ${w.before}, 공개 후 글 ${w.after_n}건의 중앙값은 ${w.after}입니다. 100에 가까울수록 AI 글 문체에 가깝습니다. 공개 후 글이 공개 전 글보다 높을 확률은 ${w.win}%이며, 70% 이상이고 통계적으로 뚜렷할 때만 높아졌다고 표시합니다.`;
   $('sig-sub').textContent = `캡션이 있는 글 ${w.posts}건 가운데 50자 이상 한국어 글 ${w.judged}건을 채점했습니다.` + (w.judged ? ` 사람 글의 상위 5% 선을 넘은 글은 ${w.over}건입니다.` : '');
   $('sig-years').replaceChildren(); for (const r of w.years) addRow('sig-years', r, [1, 2, 3]); if (!w.years.length) empty('sig-years', 4, '채점할 수 있는 글 없음');
 }
@@ -624,7 +624,7 @@ function payload() {
   return o;
 }
 // 이미 배포된 수신 웹 앱의 열 이름을 그대로 쓰려고 dependence_related_expressions 칸에 담음
-function sigOut(w) { return { '방식': '문체 v' + SIG.version, '비교 결과': w.verdict, '채점 글': w.judged, '공개 전 글': w.before_n, '공개 전 중앙값': w.before ?? '없음', '공개 후 글': w.after_n, '공개 후 중앙값': w.after ?? '없음', '상위 5% 초과': w.over }; }
+function sigOut(w) { return { '방식': '문체 v' + SIG.version + ' 판정 v2', '비교 결과': w.verdict, '이후 글이 높을 확률': w.win === null ? '없음' : w.win + '%', '채점 글': w.judged, '공개 전 글': w.before_n, '공개 전 중앙값': w.before ?? '없음', '공개 후 글': w.after_n, '공개 후 중앙값': w.after ?? '없음', '상위 5% 초과': w.over }; }
 function payloadText(o) {
   const kv = x => Object.entries(x || {}).map(([k, v]) => `${k} ${v}`).join(', ') || '없음';
   return [`[SNS 해시태그 지도 결과] ${o.analyzed_at}`, `응답 코드: ${o.response_code || '미입력'}`, `분석 기간: ${o.period}`,
